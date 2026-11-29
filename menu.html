@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909"><title>Video Collection | Help & Information</title>
+<style>
+:root{--gold:#e2bf69;--bg:#090909;--panel:#171717;--muted:#b9b1a2;--line:#514326}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#292015 0,#0a0a0a 45%,#050505 100%);color:#f7f3e9;font-family:Arial,Helvetica,sans-serif}
+.top{max-width:900px;margin:auto;padding:22px 16px 8px}.back{display:inline-flex;align-items:center;gap:8px;color:var(--gold);text-decoration:none;border:1px solid #725c31;border-radius:30px;padding:10px 15px;font-weight:700;font-size:13px}
+.brand{text-align:center;color:var(--gold);letter-spacing:2px;font-weight:900;margin:18px 0 5px}.eyebrow{text-align:center;color:#aaa;font-size:11px;letter-spacing:2px;text-transform:uppercase}
+main{max-width:760px;margin:18px auto 50px;padding:0 16px}.hero{border:1px solid var(--line);border-radius:20px;padding:25px 20px;background:linear-gradient(145deg,#211a0e,#121212 70%);box-shadow:0 16px 40px #0008}
+.kicker{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(25px,6vw,36px);line-height:1.15;margin:10px 0;color:#fff}.hero p{color:#c5bdaf;line-height:1.7;margin:0;font-size:14px}
+.content{display:grid;gap:12px;margin-top:14px}.panel{background:#141414;border:1px solid #403728;border-radius:14px;padding:17px}.panel h2{font-size:16px;color:var(--gold);margin:0 0 8px}.panel p,.panel li{font-size:14px;line-height:1.7;color:#d0c9bd}.panel p:last-child{margin-bottom:0}.panel ul{padding-left:20px;margin:8px 0}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.btn{display:inline-flex;justify-content:center;align-items:center;text-decoration:none;border:0;border-radius:9px;padding:12px 16px;background:linear-gradient(120deg,#f0d68b,#bd8e32);color:#17120a;font-weight:900;font-size:13px}.btn.secondary{background:#242018;border:1px solid #725c31;color:var(--gold)}
+.notice{border-left:3px solid var(--gold);padding:10px 12px;background:#201b12;border-radius:0 8px 8px 0;color:#d8cba8;font-size:13px;line-height:1.6}
+.product{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #30291e;padding:12px 0}.product:last-child{border:0}.product strong{display:block;color:#fff;font-size:14px}.product small{color:#aaa}.price{white-space:nowrap;color:var(--gold);font-weight:900}
+.status{padding:13px;border-radius:10px;background:#211d15;color:#f2d68e;line-height:1.6;font-size:14px;overflow-wrap:anywhere}
+footer{text-align:center;color:#777;font-size:11px;padding:20px}
+@media(max-width:480px){.hero{padding:21px 16px}.panel{padding:15px}.top{padding-top:16px}}
+</style></head><body>
+<div class="top"><a class="back" href="index.html">← Back to collections</a><div class="brand">VIDEO COLLECTION</div><div class="eyebrow">Your collection. Your convenience.</div></div>
+<main><section class="hero"><div class="kicker" id="kicker">Member centre</div><h1 id="heading">Welcome</h1><p id="intro">Useful information for your Video Collection experience.</p><div class="actions" id="actions"></div></section><section class="content" id="content"></section></main>
+<footer>Video Collection · Please use the official website for orders and payment updates.</footer>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const SUPABASE_URL='https://bobiklnuhzqvykpizenf.supabase.co';
+const SUPABASE_KEY='sb_publishable_4A44AIVOWeXX1qh0uwjDUA_bGCD915y';
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+const views={
+ orders:{k:'Your account',h:'My Orders',i:'Keep track of the payment request you submitted. Your order is confirmed only after the manual payment review is complete.',blocks:[['Order status','The latest request saved on this device is checked securely with the website. If you used another phone or browser, open the original device or contact support with your payment details.'],['What each status means','Pending: your screenshot is waiting for review. Approved: your access link is ready. Rejected: the payment could not be verified; contact support before trying again.']]},
+ trending:{k:'Popular collections',h:'Trending right now',i:'Explore collections currently marked as trending in the catalogue. Product availability and prices are taken from the live catalogue.',blocks:[['How this list works','Only active collections marked as trending by the website are shown here. Tap “Explore collections” to view the full catalogue and choose a collection.']]},
+ refer:{k:'Share the experience',h:'Refer & Earn',i:'Invite friends to explore Video Collection by sharing the official website link.',blocks:[['Share your link','Use the share button below to send the website link to friends. They can visit the catalogue and review the available collections.'],['Reward information','Automatic referral tracking and reward credits are not currently enabled. Please do not expect a reward unless an official offer is announced on this website.']]},
+ support:{k:'We are here to help',h:'Live Support',i:'Need help with an order, payment screenshot, or access after approval? Reach out through the official support profile.',blocks:[['Before contacting support','Keep your order amount, collection name, approximate payment time, and transaction reference ready. Never share your UPI PIN, OTP, or banking password.'],['Support hours','Messages are handled by the page operator. Reply times may vary.']]},
+ discount:{k:'Value picks',h:'Discounts & Offers',i:'See current catalogue prices and original listed prices. Offers can change, so confirm the final amount on the payment screen before paying.',blocks:[['Offer transparency','The amount shown on the product card and payment screen is the amount to pay. Do not transfer a different amount.']]},
+ howto:{k:'Simple four-step guide',h:'How to Order',i:'A clear guide from choosing a collection to receiving access after approval.',blocks:[['01 · Choose a collection','Open the home catalogue and tap “View & Pay” on the collection you want.'],['02 · Pay the exact amount','Use the displayed QR code or UPI payment option. Check the amount and payee name before confirming in your UPI app.'],['03 · Submit proof','Return to the website, tap “I Have Paid”, upload a clear payment screenshot, and submit the request.'],['04 · Wait for verification','The operator reviews the request manually. Once approved, use the payment-status link to open the access link. Do not submit duplicate requests while one is pending.']]},
+ home:{k:'Discover',h:'All Collections',i:'Browse the complete collection catalogue, compare prices, and open the payment details for the item you choose.',blocks:[['Choose with care','Read each collection title, video count, and price before proceeding. The payment screen shows the final amount.']]},
+ profile:{k:'Your details',h:'My Profile',i:'Your order status is linked to the browser used when the payment request was submitted.',blocks:[['Profile availability','A separate member login and editable profile are not currently available. Keep access to the same browser/device so you can check the saved order status.'],['Privacy reminder','Never share your UPI PIN, OTP, password, or full banking credentials with anyone.']]},
+ rewards:{k:'Member benefits',h:'My Rewards',i:'This page explains the current rewards availability for Video Collection visitors.',blocks:[['Reward wallet','A reward wallet, points balance, and automatic referral-credit system are not currently active. Any future reward programme will be described here with its eligibility and terms.']]},
+ legal:{k:'Important information',h:'Privacy & Terms',i:'Please read these basic website-use and payment notes before placing an order.',blocks:[['Payments and approval','Payments are reviewed manually. Submitting a screenshot is a request for verification; it does not mean the order is already approved.'],['Information submitted','Your name (if provided), selected collection, amount, payment screenshot, and request status are used to review the order and provide access after approval.'],['Safe use','Use the official website and support link. Never share OTPs, UPI PINs, or banking passwords.'],['Changes','Collection details, prices, and offers may change. Confirm the displayed amount before payment. Contact support if a payment is made by mistake or an issue occurs.']] }
+};
+const view=new URLSearchParams(location.search).get('view')||'home';
+const data=views[view]||views.home;
+document.title='Video Collection | '+data.h;
+document.getElementById('kicker').textContent=data.k;
+document.getElementById('heading').textContent=data.h;
+document.getElementById('intro').textContent=data.i;
+const content=document.getElementById('content');
+function panel(title,body){const el=document.createElement('article');el.className='panel';const h=document.createElement('h2');h.textContent=title;const p=document.createElement('p');p.textContent=body;el.append(h,p);content.append(el)}
+data.blocks.forEach(([title,body])=>panel(title,body));
+const actions=document.getElementById('actions');
+function action(label,href,secondary=false){const a=document.createElement('a');a.className='btn'+(secondary?' secondary':'');a.textContent=label;a.href=href;actions.append(a)}
+action('Explore collections','index.html');
+if(view==='support')action('Open Live Support','https://www.instagram.com/roudyvillen/',true);
+if(view==='refer')action('Share website',location.origin+location.pathname.replace(/menu\.html$/,'index.html'),true);
+if(view==='orders'){
+ const p=document.createElement('article');p.className='panel';const h=document.createElement('h2');h.textContent='Latest saved order';const status=document.createElement('div');status.className='status';status.textContent='Checking your saved order…';p.append(h,status);content.append(p);
+ const token=localStorage.getItem('vc_payment_token');
+ if(!token)status.textContent='No order token is saved in this browser yet. If you placed an order on another device, use that device or contact support.';
+ else {const {data:result,error}=await supabase.rpc('get_payment_status',{p_token:token});if(error)status.textContent='We could not check the status right now. Please try again later or contact support.';else{const row=Array.isArray(result)?result[0]:result;if(!row)status.textContent='No matching request was found. Please contact support.';else if(row.status==='approved'){status.textContent='Approved — your access is ready.';const a=document.createElement('a');a.className='btn';a.href='https://t.me/+o1riLboRLX84YTM1';a.target='_blank';a.rel='noopener';a.textContent='Open access link';actions.append(a)}else if(row.status==='rejected')status.textContent='Rejected — please contact support with your transaction reference.';else status.textContent='Pending — your payment is waiting for manual verification. Please check again later.'}}
+}
+if(view==='trending'||view==='discount'){
+ const box=document.createElement('article');box.className='panel';const h=document.createElement('h2');h.textContent=view==='trending'?'Live trending collections':'Current catalogue prices';const list=document.createElement('div');list.className='status';list.textContent='Loading catalogue…';box.append(h,list);content.append(box);
+ const {data:products,error}=await supabase.from('products').select('title,price,original_price,is_trending,is_active').eq('is_active',true).order('sort_order',{ascending:true});
+ if(error)list.textContent='Catalogue could not be loaded right now. Please visit the home page to view available collections.';
+ else {const chosen=(products||[]).filter(p=>view==='trending'?p.is_trending:true);list.textContent='';if(!chosen.length)list.textContent=view==='trending'?'No collections are marked trending right now. Explore the full catalogue instead.':'No active offers are listed right now.';chosen.forEach(p=>{const row=document.createElement('div');row.className='product';const left=document.createElement('div');const name=document.createElement('strong');name.textContent=p.title;const sub=document.createElement('small');sub.textContent=view==='trending'?'Popular collection':'Current listed price';left.append(name,sub);const price=document.createElement('span');price.className='price';price.textContent='₹'+Number(p.price).toLocaleString('en-IN');row.append(left,price);list.append(row)})}
+}
+if(view==='refer'){
+ const b=document.createElement('button');b.className='btn secondary';b.textContent='Share now';b.onclick=async()=>{const url=location.origin+location.pathname.replace(/menu\.html$/,'index.html');if(navigator.share){try{await navigator.share({title:'Video Collection',text:'Explore Video Collection',url})}catch(e){}}else if(navigator.clipboard){await navigator.clipboard.writeText(url);b.textContent='Website link copied'}else{b.textContent=url}};actions.append(b)
+}
+</script></body></html>
