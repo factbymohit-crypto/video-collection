@@ -27,7 +27,7 @@ label{display:block;margin:10px 0}.status{color:var(--gold);font-weight:700}
 <input id="password" type="password" autocomplete="current-password" placeholder="Password">
 <button id="loginBtn">LOGIN</button><p id="loginMsg" class="small" aria-live="polite"></p></section>
 <section id="app" class="hidden">
-<div class="panel"><div class="tabs"><button data-tab="products">Products</button><button data-tab="payments">Payments</button><button id="logoutBtn" class="secondary">Logout</button></div><p id="notice" class="small" aria-live="polite"></p></div>
+<div class="panel"><div class="tabs"><button data-tab="products">Products</button><button data-tab="payments">Payments</button><button data-tab="settings">Payment Settings</button><button id="logoutBtn" class="secondary">Logout</button></div><p id="notice" class="small" aria-live="polite"></p></div>
 <section id="productsTab" class="panel hidden">
 <h2>Product Manager</h2>
 <input id="pid" type="hidden">
@@ -47,6 +47,24 @@ label{display:block;margin:10px 0}.status{color:var(--gold);font-weight:700}
 <div id="productList"></div>
 </section>
 <section id="paymentsTab" class="panel hidden"><h2>Payment Requests</h2><button id="refreshPayments">REFRESH REQUESTS</button><div id="paymentList"></div></section>
+<section id="settingsTab" class="panel hidden">
+<h2>Payment Settings</h2>
+<p class="small">Add multiple UPI/bank payment options, upload QR images, set customer instructions and switch each option on/off. Only active methods are intended for customer display.</p>
+<input id="methodId" type="hidden">
+<div class="grid">
+<input id="methodLabel" placeholder="Payment option name (e.g. PhonePe UPI)">
+<input id="upiId" placeholder="UPI ID (optional)">
+<input id="accountName" placeholder="Account holder name (optional)">
+<input id="accountNumber" placeholder="Bank account number (optional)">
+<input id="ifsc" placeholder="IFSC code (optional)">
+<input id="methodOrder" type="number" placeholder="Display order">
+</div>
+<label>QR scanner image <input id="qrPhoto" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<label>Customer payment instructions <input id="instructions" placeholder="Example: Pay exact amount and upload screenshot"></label>
+<label><input id="methodActive" type="checkbox" style="width:auto"> Enable this payment option</label>
+<div class="actions"><button id="saveMethod">SAVE PAYMENT OPTION</button><button id="clearMethod" class="secondary">CLEAR</button></div>
+<div id="methodList"></div>
+</section>
 </section>
 </main>
 <script>
@@ -54,14 +72,14 @@ label{display:block;margin:10px 0}.status{color:var(--gold);font-weight:700}
 const SUPABASE_URL='https://bobiklnuhzqvykpizenf.supabase.co';
 const SUPABASE_KEY='sb_publishable_4A44AIVOWeXX1qh0uwjDUA_bGCD915y';
 const ADMIN_UID='701f8aac-1cd0-4706-8783-068a1576d448';
-const PRODUCT_BUCKET='product-images', PAYMENT_BUCKET='Payment Screenshot';
+const PRODUCT_BUCKET='product-images', PAYMENT_BUCKET='Payment Screenshot', QR_BUCKET='payment-qr';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);let user=null,productRows=[];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const msg=t=>{$('notice').textContent=t||''};
 function guard(){if(!user||user.id!==ADMIN_UID)throw Error('Admin access required. Please sign in with the authorized admin account.')}
 function showApp(){ $('login').classList.toggle('hidden',!!user);$('app').classList.toggle('hidden',!user);if(user)showTab('products')}
-function showTab(name){$('productsTab').classList.toggle('hidden',name!=='products');$('paymentsTab').classList.toggle('hidden',name!=='payments');if(name==='products')loadProducts();else loadPayments()}
+function showTab(name){$('productsTab').classList.toggle('hidden',name!=='products');$('paymentsTab').classList.toggle('hidden',name!=='payments');$('settingsTab').classList.toggle('hidden',name!=='settings');if(name==='products')loadProducts();else if(name==='payments')loadPayments();else loadMethods()}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 async function login(){ $('loginMsg').textContent='Signing in…';const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('loginMsg').textContent=error.message;return}if(data.user.id!==ADMIN_UID){await db.auth.signOut();$('loginMsg').textContent='This account is not authorized as admin.';return}user=data.user;$('loginMsg').textContent='';showApp()}
 async function logout(){await db.auth.signOut();user=null;showApp()}
@@ -77,6 +95,15 @@ $('saveProduct').addEventListener('click',saveProduct);
 async function loadPayments(){try{guard();msg('Loading payment requests…');const {data,error}=await db.from('payment_requests').select('id,customer_name,category,amount,screenshot_path,status,created_at').order('created_at',{ascending:false}).limit(150);if(error)throw error;const rows=data||[];$('paymentList').innerHTML='';for(const p of rows){const article=document.createElement('article');article.className='item';article.innerHTML='<b>'+esc(p.customer_name||'Customer')+'</b><div class="small">'+esc(p.category)+' · ₹'+esc(p.amount)+'<br>'+esc(p.created_at?new Date(p.created_at).toLocaleString():'')+'<br>Status: <span class="status">'+esc(p.status)+'</span></div><div class="proof small">Loading screenshot…</div><div class="actions"></div>';$('paymentList').appendChild(article);if(p.screenshot_path){const {data:s,error:sErr}=await db.storage.from(PAYMENT_BUCKET).createSignedUrl(p.screenshot_path,3600);const proof=article.querySelector('.proof');if(sErr)proof.textContent='Screenshot unavailable: '+sErr.message;else proof.innerHTML='<a target="_blank" rel="noopener" href="'+esc(s.signedUrl)+'">Open screenshot</a><img src="'+esc(s.signedUrl)+'" alt="Payment screenshot" style="display:block;max-width:100%;max-height:360px;margin-top:8px;border-radius:8px">'}else article.querySelector('.proof').textContent='No screenshot attached';if(p.status==='pending'){const actions=article.querySelector('.actions');for(const status of ['approved','rejected']){const b=document.createElement('button');b.textContent=status.toUpperCase();if(status==='rejected')b.className='danger';b.addEventListener('click',()=>setPayment(p.id,status));actions.appendChild(b)}}}msg(rows.length+' payment requests loaded.')}catch(e){msg(e.message)}}
 async function setPayment(id,status){if(!confirm('Mark this payment as '+status+'? Verify the actual bank/UPI credit first.'))return;try{guard();const {error}=await db.from('payment_requests').update({status}).eq('id',id);if(error)throw error;msg('Payment status updated.');await loadPayments()}catch(e){msg(e.message)}}
 $('refreshPayments').addEventListener('click',loadPayments);
+
+let methods=[];
+function clearMethodForm(){['methodId','methodLabel','upiId','accountName','accountNumber','ifsc','methodOrder','instructions'].forEach(k=>$(k).value='');$('qrPhoto').value='';$('methodActive').checked=false}
+$('clearMethod').addEventListener('click',clearMethodForm);
+async function loadMethods(){try{guard();msg('Loading payment options…');const {data,error}=await db.from('payment_methods').select('*').order('sort_order',{ascending:true});if(error)throw error;methods=data||[];$('methodList').innerHTML=methods.map(m=>'<article class="item"><b>'+esc(m.label)+'</b><div class="small">'+esc(m.upi_id||'No UPI ID')+' · '+(m.account_number?'Bank account added':'No bank account')+' · '+(m.is_active?'ACTIVE':'DISABLED')+'</div>'+(m.qr_image_url?'<img src="'+esc(m.qr_image_url)+'" alt="Payment QR">':'')+'<div class="small">'+esc(m.instructions||'')+'</div><div class="actions"><button data-method-edit="'+esc(m.id)+'">EDIT</button><button class="secondary" data-method-toggle="'+esc(m.id)+'">'+(m.is_active?'DISABLE':'ENABLE')+'</button><button class="danger" data-method-delete="'+esc(m.id)+'">DELETE</button></div></article>').join('')||'<p class="small">No payment options added yet.</p>';msg(methods.length+' payment options loaded.')}catch(e){msg(e.message)}}
+$('methodList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{guard();const id=b.dataset.methodEdit||b.dataset.methodToggle||b.dataset.methodDelete;const m=methods.find(x=>x.id===id);if(!m)return;if(b.dataset.methodEdit){$('methodId').value=m.id;$('methodLabel').value=m.label||'';$('upiId').value=m.upi_id||'';$('accountName').value=m.account_name||'';$('accountNumber').value=m.account_number||'';$('ifsc').value=m.ifsc||'';$('methodOrder').value=m.sort_order||0;$('instructions').value=m.instructions||'';$('methodActive').checked=!!m.is_active;window.scrollTo({top:0,behavior:'smooth'});return}if(b.dataset.methodToggle){const {error}=await db.from('payment_methods').update({is_active:!m.is_active,updated_at:new Date().toISOString()}).eq('id',id);if(error)throw error}if(b.dataset.methodDelete){if(!confirm('Delete this payment option?'))return;const {error}=await db.from('payment_methods').delete().eq('id',id);if(error)throw error;if(m.qr_image_path)await db.storage.from(QR_BUCKET).remove([m.qr_image_path])}await loadMethods()}catch(err){msg(err.message)}});
+async function saveMethod(){try{guard();const id=$('methodId').value,label=$('methodLabel').value.trim(),upi_id=$('upiId').value.trim(),account_number=$('accountNumber').value.trim();if(!label)throw Error('Enter payment option name.');if(!upi_id&&!account_number&&!$('qrPhoto').files[0]&&!(methods.find(m=>m.id===id)?.qr_image_path))throw Error('Add a UPI ID, bank account or QR image.');const payload={label,upi_id:upi_id||null,account_name:$('accountName').value.trim()||null,account_number:account_number||null,ifsc:$('ifsc').value.trim()||null,instructions:$('instructions').value.trim()||null,is_active:$('methodActive').checked,sort_order:Number($('methodOrder').value||0),updated_at:new Date().toISOString()};const file=$('qrPhoto').files[0];if(file){if(!file.type.startsWith('image/'))throw Error('Choose an image file.');if(file.size>5*1024*1024)throw Error('QR image must be 5 MB or smaller.');const path=Date.now()+'-qr-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const up=await db.storage.from(QR_BUCKET).upload(path,file,{upsert:false});if(up.error)throw up.error;payload.qr_image_path=path;payload.qr_image_url=db.storage.from(QR_BUCKET).getPublicUrl(path).data.publicUrl}const result=id?await db.from('payment_methods').update(payload).eq('id',id):await db.from('payment_methods').insert(payload);if(result.error)throw result.error;msg('Payment option saved.');clearMethodForm();await loadMethods()}catch(e){msg(e.message)}}
+$('saveMethod').addEventListener('click',saveMethod);
+
 restore();
 })();
 </script></body></html>
