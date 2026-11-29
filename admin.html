@@ -32,6 +32,27 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
       <div class="actions"><button id="refreshBtn">Refresh requests</button><button id="logoutBtn" class="secondary">Logout</button></div>
       <p id="msg" class="small" aria-live="polite"></p>
     </div>
+    <div class="panel" id="productManager">
+      <h2>Product Manager</h2>
+      <p class="small">Add, edit, hide/show, mark trending, or remove products. This section does not modify payment settings or payment requests.</p>
+      <form id="productForm">
+        <input id="productTitle" required maxlength="160" placeholder="Product title">
+        <input id="productCategory" maxlength="120" placeholder="Category">
+        <label class="small" for="productImage">Product image (JPG, PNG, WEBP; max 5 MB)</label>
+        <input id="productImage" type="file" accept="image/jpeg,image/png,image/webp">
+        <input id="productPrice" type="number" min="0" step="1" required placeholder="Selling price (₹)">
+        <input id="productOriginal" type="number" min="0" step="1" placeholder="Original price (₹)">
+        <input id="productDiscount" type="number" min="0" max="100" step="1" placeholder="Discount % (0–100)">
+        <input id="productBadge" maxlength="60" placeholder="Badge (optional, e.g. Bestseller)">
+        <input id="productVideos" type="number" min="0" step="1" placeholder="Number of videos / lessons">
+        <input id="productOrder" type="number" step="1" placeholder="Display order (0 = first)">
+        <label class="small"><input id="productTrending" type="checkbox" style="width:auto;margin-right:8px">Trending</label>
+        <label class="small"><input id="productActive" type="checkbox" checked style="width:auto;margin-right:8px">Visible on website</label>
+        <div class="actions"><button id="productSave" type="submit">Save product</button><button id="productCancel" type="button" class="secondary hidden">Cancel edit</button></div>
+        <p id="productMsg" class="small" aria-live="polite"></p>
+      </form>
+      <div id="productsList"><p class="small">Loading products…</p></div>
+    </div>
     <div class="panel"><h2>Pending requests</h2><div id="pending"></div></div>
     <div class="panel"><h2>Reviewed requests</h2><div id="reviewed"></div></div>
   </section>
@@ -49,7 +70,7 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
     const {data:{session}} = await client.auth.getSession();
     $("login").classList.toggle("hidden", !!session);
     $("dashboard").classList.toggle("hidden", !session);
-    if (session) await loadRequests();
+    if (session) { await loadRequests(); await loadProducts(); }
   }
   async function signIn() {
     say("loginMsg","Signing in…");
@@ -97,6 +118,112 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
     if(error){say("msg","Update failed: "+error.message);buttons.forEach(b=>b.disabled=false);return;}
     await loadRequests();
   }
+
+  // Product management is isolated to the products table and product-images bucket.
+  let editingProductId = null;
+  const productMsg = message => say("productMsg", message);
+  function resetProductForm(){
+    editingProductId=null;
+    $("productForm").reset();
+    $("productActive").checked=true;
+    $("productCancel").classList.add("hidden");
+    $("productSave").textContent="Save product";
+    productMsg("");
+  }
+  async function loadProducts(){
+    $("productsList").innerHTML='<p class="small">Loading products…</p>';
+    const {data,error}=await client.from("products").select("id,title,category,image_url,image_path,price,original_price,discount_percent,badge,is_trending,is_active,sort_order,videos,created_at").order("sort_order",{ascending:true}).order("created_at",{ascending:false});
+    if(error){$("productsList").textContent="Could not load products: "+error.message;return;}
+    if(!data.length){$("productsList").innerHTML='<p class="small">No products added yet. Use the form above to add the first one.</p>';return;}
+    $("productsList").innerHTML=data.map(p=>`
+      <article class="item">
+        <div class="meta"><b>${escapeHtml(p.title)}</b><br>${escapeHtml(p.category||"No category")} · ₹${escapeHtml(p.price)} ${p.original_price ? " · MRP ₹"+escapeHtml(p.original_price):""}<br>
+        <span class="status">${p.is_active?"Visible":"Hidden"} · ${p.is_trending?"Trending":"Normal"}</span> · Order: ${escapeHtml(p.sort_order)} · Lessons: ${escapeHtml(p.videos||0)}</div>
+        ${p.image_url ? '<img class="proof" src="'+escapeHtml(p.image_url)+'" alt="Product image">' : '<p class="small">No image set</p>'}
+        <div class="actions">
+          <button type="button" data-edit="${escapeHtml(p.id)}" class="secondary">Edit</button>
+          <button type="button" data-toggle="${escapeHtml(p.id)}" class="secondary">${p.is_active?"Hide":"Show"}</button>
+          <button type="button" data-trend="${escapeHtml(p.id)}" class="secondary">${p.is_trending?"Untrend":"Trending ON"}</button>
+          <button type="button" data-delete="${escapeHtml(p.id)}" class="reject">Delete</button>
+        </div>
+      </article>`).join("");
+    $("productsList").querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editProduct(data.find(p=>p.id===b.dataset.edit))));
+    $("productsList").querySelectorAll("[data-toggle]").forEach(b=>b.addEventListener("click",()=>toggleProduct(data.find(p=>p.id===b.dataset.toggle),"is_active")));
+    $("productsList").querySelectorAll("[data-trend]").forEach(b=>b.addEventListener("click",()=>toggleProduct(data.find(p=>p.id===b.dataset.trend),"is_trending")));
+    $("productsList").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>deleteProduct(data.find(p=>p.id===b.dataset.delete))));
+  }
+  function editProduct(p){
+    if(!p)return;
+    editingProductId=p.id;
+    $("productTitle").value=p.title||"";
+    $("productCategory").value=p.category||"";
+    $("productPrice").value=p.price??0;
+    $("productOriginal").value=p.original_price??0;
+    $("productDiscount").value=p.discount_percent??0;
+    $("productBadge").value=p.badge||"";
+    $("productVideos").value=p.videos??0;
+    $("productOrder").value=p.sort_order??0;
+    $("productTrending").checked=!!p.is_trending;
+    $("productActive").checked=!!p.is_active;
+    $("productImage").value="";
+    $("productCancel").classList.remove("hidden");
+    $("productSave").textContent="Update product";
+    productMsg("Editing: "+p.title);
+    $("productManager").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  async function saveProduct(event){
+    event.preventDefault();
+    const title=$("productTitle").value.trim();
+    const price=Number($("productPrice").value);
+    const original=Number($("productOriginal").value||0);
+    const discount=Number($("productDiscount").value||0);
+    const videos=Number($("productVideos").value||0);
+    const order=Number($("productOrder").value||0);
+    const file=$("productImage").files[0];
+    if(!title || !Number.isInteger(price)||price<0||!Number.isInteger(original)||original<0||!Number.isInteger(discount)||discount<0||discount>100||!Number.isInteger(videos)||videos<0||!Number.isInteger(order)){productMsg("Please check title, prices, discount, lessons and display order.");return;}
+    if(file && (!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)){productMsg("Choose JPG, PNG or WEBP image up to 5 MB.");return;}
+    $("productSave").disabled=true;
+    productMsg("Saving product…");
+    try{
+      const payload={title,category:$("productCategory").value.trim()||null,price,original_price:original,discount_percent:discount,badge:$("productBadge").value.trim()||null,videos,sort_order:order,is_trending:$("productTrending").checked,is_active:$("productActive").checked};
+      if(file){
+        const ext=file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+        const path="products/"+crypto.randomUUID()+"."+ext;
+        const {error:uploadError}=await client.storage.from("product-images").upload(path,file,{upsert:false,contentType:file.type});
+        if(uploadError)throw uploadError;
+        const {data:urlData}=client.storage.from("product-images").getPublicUrl(path);
+        payload.image_path=path;
+        payload.image_url=urlData.publicUrl;
+      }
+      let result;
+      if(editingProductId) result=await client.from("products").update(payload).eq("id",editingProductId);
+      else result=await client.from("products").insert(payload);
+      if(result.error)throw result.error;
+      resetProductForm();
+      await loadProducts();
+      productMsg("Product saved successfully.");
+    }catch(error){productMsg("Save failed: "+(error.message||String(error)));}
+    finally{$("productSave").disabled=false;}
+  }
+  async function toggleProduct(p,field){
+    if(!p)return;
+    const next=!p[field];
+    const {error}=await client.from("products").update({[field]:next}).eq("id",p.id);
+    if(error){productMsg("Update failed: "+error.message);return;}
+    await loadProducts();
+    productMsg(field==="is_active"?(next?"Product is now visible.":"Product is now hidden."):(next?"Marked as trending.":"Trending removed."));
+  }
+  async function deleteProduct(p){
+    if(!p||!confirm("Permanently delete product '"+p.title+"'?"))return;
+    const {error}=await client.from("products").delete().eq("id",p.id);
+    if(error){productMsg("Delete failed: "+error.message);return;}
+    if(p.image_path) await client.storage.from("product-images").remove([p.image_path]);
+    await loadProducts();
+    productMsg("Product deleted.");
+  }
+  $("productForm").addEventListener("submit",saveProduct);
+  $("productCancel").addEventListener("click",resetProductForm);
+
   $("loginBtn").addEventListener("click",signIn);
   $("refreshBtn").addEventListener("click",loadRequests);
   $("logoutBtn").addEventListener("click",async()=>{await client.auth.signOut();await showSession();});
