@@ -59,6 +59,7 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
       </form>
       <div id="productsList"><p class="small">Loading products…</p></div>
     </div>
+    <div class="panel"><h2>Live website activity</h2><p class="small">Recent page visits and key actions. Visitor identity is not collected; sessions use a random browser ID.</p><div class="actions"><button id="activityRefresh" type="button" class="secondary">Refresh activity</button></div><p id="activitySummary" class="small">Loading activity…</p><div id="activityFeed"></div></div>
     <div class="panel"><h2>Pending requests</h2><div id="pending"></div></div>
     <div class="panel"><h2>Reviewed requests</h2><div id="reviewed"></div></div>
   </section>
@@ -76,7 +77,7 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
     const {data:{session}} = await client.auth.getSession();
     $("login").classList.toggle("hidden", !!session);
     $("dashboard").classList.toggle("hidden", !session);
-    if (session) { await loadRequests(); await loadProducts(); }
+    if (session) { await loadRequests(); await loadProducts(); await loadActivity(); startActivityRealtime(); }
   }
   async function signIn() {
     say("loginMsg","Signing in…");
@@ -262,6 +263,31 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
   }
   $("productForm").addEventListener("submit",saveProduct);
   $("productCancel").addEventListener("click",resetProductForm);
+
+
+  // Live activity feed; visible only to the authenticated admin via RLS.
+  const activityLabels={page_view:"Visited page",product_view:"Viewed product",payment_click:"Clicked payment",payment_request_submit:"Submitted payment request"};
+  function renderActivity(rows){
+    const feed=$("activityFeed");
+    if(!rows.length){feed.innerHTML='<p class="small">No activity recorded yet. Add the tracker to the storefront to begin.</p>';return;}
+    feed.innerHTML=rows.map(row=>'<article class="item"><div class="meta"><b>'+escapeHtml(activityLabels[row.event_type]||row.event_type)+'</b><br>'+escapeHtml(row.product_title||row.page_path||"/")+'<br><span class="small">'+escapeHtml(new Date(row.created_at).toLocaleString())+' · Session '+escapeHtml(String(row.session_id).slice(0,8))+'</span></div></article>').join('');
+  }
+  async function loadActivity(){
+    say("activitySummary","Loading recent activity…");
+    const {data,error}=await client.from("site_activity").select("id,session_id,event_type,page_path,product_title,created_at").order("created_at",{ascending:false}).limit(100);
+    if(error){say("activitySummary","Could not load activity: "+error.message);return;}
+    const today=new Date();today.setHours(0,0,0,0);
+    const todayRows=data.filter(x=>new Date(x.created_at)>=today);
+    const visitors=new Set(todayRows.map(x=>x.session_id)).size;
+    say("activitySummary",visitors+" visitor session(s) today · "+todayRows.length+" tracked action(s) today · Showing latest "+data.length);
+    renderActivity(data);
+  }
+  $("activityRefresh").addEventListener("click",loadActivity);
+  let activityChannel=null;
+  function startActivityRealtime(){
+    if(activityChannel) client.removeChannel(activityChannel);
+    activityChannel=client.channel("admin-site-activity-live").on("postgres_changes",{event:"INSERT",schema:"public",table:"site_activity"},()=>loadActivity()).subscribe();
+  }
 
   $("loginBtn").addEventListener("click",signIn);
   $("refreshBtn").addEventListener("click",loadRequests);
