@@ -27,7 +27,7 @@ label{display:block;margin:10px 0}.status{color:var(--gold);font-weight:700}
 <input id="password" type="password" autocomplete="current-password" placeholder="Password">
 <button id="loginBtn">LOGIN</button><p id="loginMsg" class="small" aria-live="polite"></p></section>
 <section id="app" class="hidden">
-<div class="panel"><div class="tabs"><button data-tab="products">Products</button><button data-tab="payments">Payments</button><button data-tab="settings">Payment Settings</button><button id="logoutBtn" class="secondary">Logout</button></div><p id="notice" class="small" aria-live="polite"></p></div>
+<div class="panel"><div class="tabs"><button data-tab="products">Products</button><button data-tab="payments">Payments</button><button class="secondary" type="button" disabled title="Locked to preserve the existing payment setup">Payment Settings · LOCKED</button><button id="logoutBtn" class="secondary">Logout</button></div><p id="notice" class="small" aria-live="polite"></p></div>
 <section id="productsTab" class="panel hidden">
 <h2>Product Manager</h2>
 <input id="pid" type="hidden">
