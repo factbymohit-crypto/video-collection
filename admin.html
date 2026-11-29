@@ -35,6 +35,12 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
     <div class="panel" id="productManager">
       <h2>Product Manager</h2>
       <p class="small">Add, edit, hide/show, mark trending, or remove products. This section does not modify payment settings or payment requests.</p>
+      <div class="panel" style="padding:14px;margin:12px 0;background:#14141a">
+        <h2>Import existing website products</h2>
+        <p class="small">Adds the 8 products already listed on your current website to the Product Manager. Existing products with the same title are skipped. Product images can be added/changed with the image field below.</p>
+        <button id="importStarterProducts" type="button">Import all 8 website products</button>
+        <p id="importMsg" class="small" aria-live="polite"></p>
+      </div>
       <form id="productForm">
         <input id="productTitle" required maxlength="160" placeholder="Product title">
         <input id="productCategory" maxlength="120" placeholder="Category">
@@ -120,6 +126,39 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
   }
 
   // Product management is isolated to the products table and product-images bucket.
+  const starterProducts = [
+    {title:"Indian Desi",price:101,mrp:450,videos:799,trending:false},
+    {title:"School Girl",price:149,mrp:501,videos:999,trending:true},
+    {title:"All Insta Viral",price:201,mrp:549,videos:1150,trending:false},
+    {title:"Kids Premium",price:299,mrp:799,videos:1300,trending:true},
+    {title:"Animal and Women Video",price:249,mrp:699,videos:1100,trending:false},
+    {title:"Indian Desi Bhabhi",price:199,mrp:799,videos:1400,trending:true},
+    {title:"Indian Actress Viral",price:349,mrp:1299,videos:1300,trending:false},
+    {title:"Full HD Premium",price:499,mrp:1699,videos:1700,trending:false}
+  ];
+  async function importStarterProducts(){
+    const button=$("importStarterProducts"), status=$("importMsg");
+    button.disabled=true; status.textContent="Checking existing products…";
+    try{
+      const {data:existing,error:readError}=await client.from("products").select("title");
+      if(readError) throw readError;
+      const known=new Set((existing||[]).map(p=>String(p.title||"").trim().toLowerCase()));
+      const missing=starterProducts.filter(p=>!known.has(p.title.toLowerCase()));
+      if(!missing.length){status.textContent="All 8 products are already in the Product Manager.";return;}
+      const rows=missing.map(p=>({
+        title:p.title,category:p.title,image_url:null,image_path:null,price:p.price,
+        original_price:p.mrp,discount_percent:Math.round((p.mrp-p.price)/p.mrp*100),
+        badge:"",is_trending:p.trending,is_active:true,sort_order:starterProducts.indexOf(p),videos:p.videos
+      }));
+      const {error}=await client.from("products").insert(rows);
+      if(error) throw error;
+      status.textContent=missing.length+" product(s) added. Existing titles were skipped. Add images using Edit if needed.";
+      await loadProducts();
+    }catch(e){status.textContent="Import failed: "+(e.message||"Please try again.");}
+    finally{button.disabled=false;}
+  }
+  $("importStarterProducts").addEventListener("click",importStarterProducts);
+
   let editingProductId = null;
   const productMsg = message => say("productMsg", message);
   function resetProductForm(){
