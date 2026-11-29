@@ -36,7 +36,10 @@
   <button class="site-menu-item" data-menu-action="discount"><span class="site-menu-icon">🏷️</span>Discount &amp; Offers</button>
   <button class="site-menu-item" data-menu-action="howto"><span class="site-menu-icon">❔</span>How to Order</button>
   <button class="site-menu-item" data-menu-action="home"><span class="site-menu-icon">⌂</span>Home / All Collections</button>
-  <div class="site-menu-note">Payment verification is completed manually. Keep your payment details safe and contact support if you need help.</div>
+  <button class="site-menu-item" data-menu-action="profile"><span class="site-menu-icon">👤</span>My Profile</button>
+  <button class="site-menu-item" data-menu-action="rewards"><span class="site-menu-icon">🏆</span>My Rewards</button>
+  <button class="site-menu-item" data-menu-action="legal"><span class="site-menu-icon">📜</span>Privacy &amp; Terms</button>
+  <div class="site-menu-note">Helpful information, order guidance and support — all in one place.</div>
 </nav>
 <header><h1>VIDEO COLLECTION</h1><p>SELECT YOUR COLLECTION</p></header>
 <section class="trust-strip" aria-label="Customer information">
@@ -76,14 +79,7 @@ menuToggle.addEventListener('click',()=>setMenu(true));
 $('siteMenuClose').addEventListener('click',()=>setMenu(false));
 menuBackdrop.addEventListener('click',()=>setMenu(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
-menuDrawer.addEventListener('click',e=>{const item=e.target.closest('[data-menu-action]');if(!item)return;const action=item.dataset.menuAction;setMenu(false);
- if(action==='orders'){const token=localStorage.getItem('vc_payment_token');if(token){checkStatus(token)}else{alert('Abhi koi order request is browser mein saved nahi hai. Payment submit karne ke baad order status yahin check kar sakte hain.')} }
- if(action==='trending'){document.getElementById('catalog').scrollIntoView({behavior:'smooth'});document.querySelectorAll('#catalog .card').forEach((card,i)=>{const isTrending=!!cats[i]?.trending;card.style.outline=isTrending?'2px solid #d9b45b':'none';card.style.order=isTrending?'0':'1';});}
- if(action==='refer'){const shareData={title:'Video Collection',text:'Video Collection dekho!',url:location.href};if(navigator.share){navigator.share(shareData).catch(()=>{});}else if(navigator.clipboard){navigator.clipboard.writeText(location.href).then(()=>alert('Website link copied. Ab apne friends ko share kar sakte ho.')).catch(()=>alert('Apni website link copy karke friends ko share karein: '+location.href));}else{alert('Apni website link friends ko share karein: '+location.href)}}
- if(action==='support'){window.open('https://www.instagram.com/roudyvillen/','_blank','noopener');}
- if(action==='discount'){document.getElementById('catalog').scrollIntoView({behavior:'smooth'});document.querySelectorAll('#catalog .card').forEach(card=>{card.style.outline='2px solid #d9b45b'});}
- if(action==='howto'){alert('How to order:\\n1. Collection choose karke View & Pay dabayein.\\n2. UPI se exact amount pay karein.\\n3. I Have Paid dabakar screenshot upload karein.\\n4. Approval ke baad payment status mein access link milega.');}
- if(action==='home'){document.getElementById('catalog').scrollIntoView({behavior:'smooth'});document.querySelectorAll('#catalog .card').forEach(card=>{card.style.outline='none';card.style.order='';});}
+menuDrawer.addEventListener('click',e=>{const item=e.target.closest('[data-menu-action]');if(!item)return;const action=item.dataset.menuAction;setMenu(false);window.location.href='menu.html?view='+encodeURIComponent(action);
 });
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function loadCatalog(){const host=$('catalog');const {data,error}=await supabase.from('products').select('id,title,category,image_url,price,original_price,is_trending,is_active,sort_order,videos').eq('is_active',true).order('sort_order',{ascending:true}).order('created_at',{ascending:false});if(error){console.error('Product catalog error:',error);return;}const fallbackImages={'Indian Desi':'assets/product-01.jpg','School Girl':'assets/product-02.jpg','All Insta Viral':'assets/product-03.jpg','Kids Premium':'assets/product-04.jpg','Animal and Women Video':'assets/product-05.jpg','Indian Desi Bhabhi':'assets/product-06.jpg','Indian Actress Viral':'assets/product-07.jpg','Full HD Premium':'assets/product-08.jpg'};cats=(data||[]).map(p=>({id:p.id,name:p.title,price:Number(p.price),mrp:Number(p.original_price||p.price),img:p.image_url||fallbackImages[p.title]||'',videos:Number(p.videos||0),trending:!!p.is_trending}));host.innerHTML='';if(!cats.length){host.innerHTML='<p class="muted">No collections are available right now.</p>';return;}cats.forEach((c,i)=>{const el=document.createElement('article');el.className='card';el.innerHTML=`${c.trending?'<span class="trend">TRENDING 🔥</span>':''}<div class="cover">${c.img?'<img src="'+esc(c.img)+'" alt="'+esc(c.name)+'" loading="lazy" decoding="async">':'<div style="height:100%;display:grid;place-items:center;color:#bda66c">'+esc(c.name)+'</div>'}</div><div class="info"><h2>${esc(c.name)}</h2><div class="video-count">${c.videos.toLocaleString('en-IN')} Videos</div><div class="price"><span class="card-discount">↓${c.mrp>0?Math.round((c.mrp-c.price)/c.mrp*100):0}%</span><del class="card-mrp">₹${c.mrp.toLocaleString('en-IN')}</del><strong class="card-sale">₹${c.price.toLocaleString('en-IN')}</strong></div><button class="btn" data-index="${i}">View &amp; Pay</button></div>`;host.append(el);});}
