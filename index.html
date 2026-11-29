@@ -29,7 +29,16 @@ const SUPABASE_KEY='sb_publishable_4A44AIVOWeXX1qh0uwjDUA_bGCD915y';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 const BUCKET='Payment Screenshot';
 const TG='https://t.me/+o1riLboRLX84YTM1';
-let cats=[];
+let cats=[
+{id:null,name:'Indian Desi',price:101,mrp:450,img:'assets/product-01.jpg',videos:799,trending:false},
+{id:null,name:'School Girl',price:149,mrp:501,img:'assets/product-02.jpg',videos:999,trending:true},
+{id:null,name:'All Insta Viral',price:201,mrp:549,img:'assets/product-03.jpg',videos:1150,trending:false},
+{id:null,name:'Kids Premium',price:299,mrp:799,img:'assets/product-04.jpg',videos:1300,trending:true},
+{id:null,name:'Animal and Women Video',price:249,mrp:699,img:'assets/product-05.jpg',videos:1100,trending:false},
+{id:null,name:'Indian Desi Bhabhi',price:199,mrp:799,img:'assets/product-06.jpg',videos:1400,trending:true},
+{id:null,name:'Indian Actress Viral',price:349,mrp:1299,img:'assets/product-07.jpg',videos:1300,trending:false},
+{id:null,name:'Full HD Premium',price:499,mrp:1699,img:'assets/product-08.jpg',videos:1700,trending:false}
+];
 let selected=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
