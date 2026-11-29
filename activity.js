@@ -14,7 +14,7 @@ try {
   sessionId = crypto.randomUUID();
 }
 const pagePath = () => (location.pathname || "/").slice(0, 300);
-const cleanTitle = value => String(value || "").replace(/\\s+/g, " ").trim().slice(0, 160);
+const cleanTitle = value => String(value || "").replace(/\s+/g, " ").trim().slice(0, 160);
 window.__vcTrack = (eventType, productTitle = null) => {
   client.from("site_activity").insert({
     session_id: sessionId,
@@ -27,7 +27,8 @@ window.__vcTrack = (eventType, productTitle = null) => {
 };
 window.__vcTrack("page_view");
 document.addEventListener("click", event => {
-  const control = event.target.closest("button,a,[role='button']");
+  const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+  const control = target?.closest("button,a,[role='button']");
   if (!control) return;
   if (control.matches("[data-index]")) {
     const title = cleanTitle(control.closest(".card")?.querySelector("h2")?.textContent);
