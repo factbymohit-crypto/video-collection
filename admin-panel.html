@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video Collection — All-in-One Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#101014;--panel:#1b1b22;--gold:#e7bd64;--muted:#aaa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font:15px system-ui,Arial,sans-serif}
+main{max-width:1000px;margin:20px auto;padding:14px}h1{color:var(--gold);margin:0}h2{font-size:19px;margin:0 0 14px}
+.panel{background:var(--panel);border:1px solid #39343a;border-radius:15px;padding:17px;margin:14px 0}
+input,button,select{font:inherit;border-radius:9px;padding:12px;border:1px solid #555;background:#111;color:#fff;width:100%;margin:6px 0}
+button{background:var(--gold);color:#17120a;border:0;font-weight:700;cursor:pointer}button:disabled{opacity:.5}
+button.secondary{background:#38343a;color:#fff}button.danger{background:#8e3434;color:#fff}
+.hidden{display:none!important}.small{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{flex:1;min-width:120px}
+.item{border-top:1px solid #444;padding:15px 0}.item img{display:block;max-width:170px;max-height:170px;object-fit:cover;border-radius:10px;margin:8px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1;min-width:100px}
+label{display:block;margin:10px 0}.status{color:var(--gold);font-weight:700}
+</style>
+</head>
+<body><main>
+<header class="panel"><h1>VIDEO COLLECTION</h1><p class="small">All-in-One Admin Panel · Products & Payments</p></header>
+<section id="login" class="panel"><h2>Admin Login</h2>
+<input id="email" type="email" autocomplete="username" placeholder="Admin email">
+<input id="password" type="password" autocomplete="current-password" placeholder="Password">
+<button id="loginBtn">LOGIN</button><p id="loginMsg" class="small" aria-live="polite"></p></section>
+<section id="app" class="hidden">
+<div class="panel"><div class="tabs"><button data-tab="products">Products</button><button data-tab="payments">Payments</button><button id="logoutBtn" class="secondary">Logout</button></div><p id="notice" class="small" aria-live="polite"></p></div>
+<section id="productsTab" class="panel hidden">
+<h2>Product Manager</h2>
+<input id="pid" type="hidden">
+<div class="grid">
+<input id="title" placeholder="Product title">
+<input id="category" placeholder="Category">
+<input id="price" type="number" min="0" placeholder="Selling price ₹">
+<input id="original" type="number" min="0" placeholder="Original price ₹">
+<input id="discount" type="number" min="0" max="100" placeholder="Discount % (optional)">
+<input id="badge" placeholder="Badge (e.g. Bestseller)">
+<input id="sortOrder" type="number" placeholder="Display order">
+</div>
+<label>Product image <input id="photo" type="file" accept="image/*"></label>
+<label><input id="trending" type="checkbox" style="width:auto"> Trending</label>
+<label><input id="active" type="checkbox" checked style="width:auto"> Visible on website</label>
+<div class="actions"><button id="saveProduct">SAVE PRODUCT</button><button id="clearProduct" class="secondary">CLEAR</button></div>
+<div id="productList"></div>
+</section>
+<section id="paymentsTab" class="panel hidden"><h2>Payment Requests</h2><button id="refreshPayments">REFRESH REQUESTS</button><div id="paymentList"></div></section>
+</section>
+</main>
+<script>
+(() => {
+const SUPABASE_URL='https://bobiklnuhzqvykpizenf.supabase.co';
+const SUPABASE_KEY='sb_publishable_4A44AIVOWeXX1qh0uwjDUA_bGCD915y';
+const ADMIN_UID='701f8aac-1cd0-4706-8783-068a1576d448';
+const PRODUCT_BUCKET='product-images', PAYMENT_BUCKET='Payment Screenshot';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);let user=null,productRows=[];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const msg=t=>{$('notice').textContent=t||''};
+function guard(){if(!user||user.id!==ADMIN_UID)throw Error('Admin access required. Please sign in with the authorized admin account.')}
+function showApp(){ $('login').classList.toggle('hidden',!!user);$('app').classList.toggle('hidden',!user);if(user)showTab('products')}
+function showTab(name){$('productsTab').classList.toggle('hidden',name!=='products');$('paymentsTab').classList.toggle('hidden',name!=='payments');if(name==='products')loadProducts();else loadPayments()}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+async function login(){ $('loginMsg').textContent='Signing in…';const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('loginMsg').textContent=error.message;return}if(data.user.id!==ADMIN_UID){await db.auth.signOut();$('loginMsg').textContent='This account is not authorized as admin.';return}user=data.user;$('loginMsg').textContent='';showApp()}
+async function logout(){await db.auth.signOut();user=null;showApp()}
+async function restore(){const {data}=await db.auth.getSession();if(data.session?.user?.id===ADMIN_UID)user=data.session.user;showApp()}
+$('loginBtn').addEventListener('click',login);$('logoutBtn').addEventListener('click',logout);
+db.auth.onAuthStateChange((_event,session)=>{user=session?.user?.id===ADMIN_UID?session.user:null;showApp()});
+function clearForm(){['pid','title','category','price','original','discount','badge','sortOrder'].forEach(k=>$(k).value='');$('photo').value='';$('trending').checked=false;$('active').checked=true}
+$('clearProduct').addEventListener('click',clearForm);
+async function loadProducts(){try{guard();msg('Loading products…');const {data,error}=await db.from('products').select('*').order('sort_order',{ascending:true});if(error)throw error;productRows=data||[];$('productList').innerHTML=productRows.map(p=>'<article class="item"><b>'+esc(p.title)+'</b><div class="small">'+esc(p.category)+' · ₹'+esc(p.price)+' · '+(p.is_active?'Visible':'Hidden')+' · '+(p.is_trending?'Trending':'Not trending')+'</div>'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="Product image">':'')+'<div class="actions"><button data-edit="'+esc(p.id)+'">EDIT</button><button class="secondary" data-active="'+esc(p.id)+'">'+(p.is_active?'HIDE':'SHOW')+'</button><button class="secondary" data-trend="'+esc(p.id)+'">'+(p.is_trending?'TRENDING OFF':'TRENDING ON')+'</button><button class="danger" data-delete="'+esc(p.id)+'">DELETE</button></div></article>').join('')||'<p class="small">No products found.</p>';msg(productRows.length+' products loaded.')}catch(e){msg(e.message)}}
+$('productList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{guard();const id=b.dataset.edit||b.dataset.active||b.dataset.trend||b.dataset.delete;const p=productRows.find(x=>String(x.id)===String(id));if(!p)return;if(b.dataset.edit){$('pid').value=p.id;$('title').value=p.title||'';$('category').value=p.category||'';$('price').value=p.price??'';$('original').value=p.original_price??'';$('discount').value=p.discount_percent??'';$('badge').value=p.badge||'';$('sortOrder').value=p.sort_order??0;$('trending').checked=!!p.is_trending;$('active').checked=!!p.is_active;window.scrollTo({top:0,behavior:'smooth'});return}if(b.dataset.active){const {error}=await db.from('products').update({is_active:!p.is_active}).eq('id',id);if(error)throw error}if(b.dataset.trend){const {error}=await db.from('products').update({is_trending:!p.is_trending}).eq('id',id);if(error)throw error}if(b.dataset.delete){if(!confirm('Delete this product?'))return;const {error}=await db.from('products').delete().eq('id',id);if(error)throw error;if(p.image_path){const r=await db.storage.from(PRODUCT_BUCKET).remove([p.image_path]);if(r.error)msg('Product deleted; image cleanup failed: '+r.error.message)}}await loadProducts()}catch(err){msg(err.message)}});
+async function saveProduct(){try{guard();const id=$('pid').value,title=$('title').value.trim(),category=$('category').value.trim(),price=Number($('price').value),original=Number($('original').value||price);if(!title||!category||!Number.isFinite(price)||price<=0)throw Error('Enter product title, category and a valid price.');if(original<price)throw Error('Original price should not be lower than selling price.');const payload={title,category,price,original_price:original,discount_percent:Number($('discount').value||0),badge:$('badge').value.trim()||null,is_trending:$('trending').checked,is_active:$('active').checked,sort_order:Number($('sortOrder').value||0),updated_at:new Date().toISOString()};const file=$('photo').files[0];if(file){if(!file.type.startsWith('image/'))throw Error('Choose an image file.');if(file.size>5*1024*1024)throw Error('Image must be 5 MB or smaller.');const path=Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const up=await db.storage.from(PRODUCT_BUCKET).upload(path,file,{upsert:false});if(up.error)throw up.error;payload.image_path=path;payload.image_url=db.storage.from(PRODUCT_BUCKET).getPublicUrl(path).data.publicUrl}const result=id?await db.from('products').update(payload).eq('id',id):await db.from('products').insert(payload);if(result.error)throw result.error;msg('Product saved.');clearForm();await loadProducts()}catch(e){msg(e.message)}}
+$('saveProduct').addEventListener('click',saveProduct);
+async function loadPayments(){try{guard();msg('Loading payment requests…');const {data,error}=await db.from('payment_requests').select('id,customer_name,category,amount,screenshot_path,status,created_at').order('created_at',{ascending:false}).limit(150);if(error)throw error;const rows=data||[];$('paymentList').innerHTML='';for(const p of rows){const article=document.createElement('article');article.className='item';article.innerHTML='<b>'+esc(p.customer_name||'Customer')+'</b><div class="small">'+esc(p.category)+' · ₹'+esc(p.amount)+'<br>'+esc(p.created_at?new Date(p.created_at).toLocaleString():'')+'<br>Status: <span class="status">'+esc(p.status)+'</span></div><div class="proof small">Loading screenshot…</div><div class="actions"></div>';$('paymentList').appendChild(article);if(p.screenshot_path){const {data:s,error:sErr}=await db.storage.from(PAYMENT_BUCKET).createSignedUrl(p.screenshot_path,3600);const proof=article.querySelector('.proof');if(sErr)proof.textContent='Screenshot unavailable: '+sErr.message;else proof.innerHTML='<a target="_blank" rel="noopener" href="'+esc(s.signedUrl)+'">Open screenshot</a><img src="'+esc(s.signedUrl)+'" alt="Payment screenshot" style="display:block;max-width:100%;max-height:360px;margin-top:8px;border-radius:8px">'}else article.querySelector('.proof').textContent='No screenshot attached';if(p.status==='pending'){const actions=article.querySelector('.actions');for(const status of ['approved','rejected']){const b=document.createElement('button');b.textContent=status.toUpperCase();if(status==='rejected')b.className='danger';b.addEventListener('click',()=>setPayment(p.id,status));actions.appendChild(b)}}}msg(rows.length+' payment requests loaded.')}catch(e){msg(e.message)}}
+async function setPayment(id,status){if(!confirm('Mark this payment as '+status+'? Verify the actual bank/UPI credit first.'))return;try{guard();const {error}=await db.from('payment_requests').update({status}).eq('id',id);if(error)throw error;msg('Payment status updated.');await loadPayments()}catch(e){msg(e.message)}}
+$('refreshPayments').addEventListener('click',loadPayments);
+restore();
+})();
+</script></body></html>
