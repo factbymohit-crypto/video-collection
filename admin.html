@@ -59,7 +59,7 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
       </form>
       <div id="productsList"><p class="small">Loading products…</p></div>
     </div>
-    <div class="panel"><h2>Live website activity</h2><p class="small">Recent page visits and key actions. Visitor identity is not collected; sessions use a random browser ID.</p><div class="actions"><button id="activityRefresh" type="button" class="secondary">Refresh activity</button></div><p id="activitySummary" class="small">Loading activity…</p><div id="activityFeed"></div></div>
+    <div class="panel"><h2>Live website activity</h2><p class="small">Recent page visits and key actions. Visitor identity is not collected; sessions use a random browser ID.</p><p id="onlineCount" class="status">Connecting to live visitor count…</p><div class="actions"><button id="activityRefresh" type="button" class="secondary">Refresh activity</button></div><p id="activitySummary" class="small">Loading activity…</p><div id="activityFeed"></div></div>
     <div class="panel"><h2>Pending requests</h2><div id="pending"></div></div>
     <div class="panel"><h2>Reviewed requests</h2><div id="reviewed"></div></div>
   </section>
@@ -284,9 +284,15 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
   }
   $("activityRefresh").addEventListener("click",loadActivity);
   let activityChannel=null;
+  let presenceChannel=null;
   function startActivityRealtime(){
     if(activityChannel) client.removeChannel(activityChannel);
     activityChannel=client.channel("admin-site-activity-live").on("postgres_changes",{event:"INSERT",schema:"public",table:"site_activity"},()=>loadActivity()).subscribe();
+    if(presenceChannel) client.removeChannel(presenceChannel);
+    presenceChannel=client.channel("site-online").on("presence",{event:"sync"},()=>{
+      const online=Object.keys(presenceChannel.presenceState()).length;
+      say("onlineCount",online+" visitor(s) online now");
+    }).subscribe();
   }
 
   $("loginBtn").addEventListener("click",signIn);
