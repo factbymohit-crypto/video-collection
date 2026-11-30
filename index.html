@@ -303,6 +303,19 @@ if(location.search.includes('admin=1')){$('adminModal').classList.add('show');co
 .contact-choice-option small{display:block;color:#bdb4a4;font-weight:400;font-size:11px;margin-top:3px}
 .contact-choice-close{display:block;margin:16px auto 0;background:transparent;border:1px solid #725c31;color:#e2bf69;border-radius:22px;padding:9px 22px;font-weight:700}
 @media(max-width:480px){.contact-us-float{right:13px;bottom:18px}.contact-us-float .contact-us-icon{width:50px;height:50px}}
+.free-assistant-overlay{position:fixed;inset:0;z-index:100003;background:#000c;display:none;align-items:center;justify-content:center;padding:14px}
+.free-assistant-overlay.show{display:flex}
+.free-assistant-card{width:min(100%,390px);height:min(82dvh,640px);display:flex;flex-direction:column;overflow:hidden;border:1px solid #806735;border-radius:19px;background:linear-gradient(155deg,#211a2e,#100d18 75%);box-shadow:0 18px 55px #000d;color:#fff}
+.free-assistant-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:linear-gradient(100deg,#34234a,#191321);border-bottom:1px solid #5b4674}
+.free-assistant-head strong{color:#f0d68b;font-size:16px}.free-assistant-head small{display:block;color:#c9b8df;font-size:11px;margin-top:3px}
+.free-assistant-close{background:transparent;border:1px solid #806735;color:#f0d68b;border-radius:20px;padding:6px 11px}
+.free-assistant-messages{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.free-assistant-msg{max-width:88%;padding:10px 12px;border-radius:13px;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.free-assistant-msg.bot{align-self:flex-start;background:#241b31;border:1px solid #57416f;color:#f2eafa;border-bottom-left-radius:4px}
+.free-assistant-msg.user{align-self:flex-end;background:linear-gradient(110deg,#e8cc8b,#b58aff);color:#171020;border-bottom-right-radius:4px}
+.free-assistant-form{display:flex;gap:8px;padding:11px;border-top:1px solid #4d3b69;background:#100d18}
+.free-assistant-input{min-width:0;flex:1;border:1px solid #72598e;border-radius:22px;background:#080711;color:#fff;padding:11px 13px;font-size:14px;outline:none}
+.free-assistant-send{border:0;border-radius:22px;padding:0 16px;background:linear-gradient(110deg,#f5dfa5,#c9a0fa);color:#171020;font-weight:800}
 </style>
 <button id="contactUsFloat" class="contact-us-float" type="button" aria-label="Open Contact Us options" aria-haspopup="dialog" aria-controls="contactUsChooser">
   <span class="contact-us-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 5.5h16v11H9l-5 3v-14Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 9h8M8 12.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="18.5" cy="5.5" r="3" fill="#f7e5b4" stroke="#17120a" stroke-width="1.2"/></svg></span>
@@ -314,13 +327,35 @@ if(location.search.includes('admin=1')){$('adminModal').classList.add('show');co
     <p>Choose your preferred way to contact Video Collection support.</p>
     <a class="contact-choice-option" href="https://www.instagram.com/roudyvillen/" target="_blank" rel="noopener noreferrer"><span class="choice-symbol">◎</span><span>Instagram<small>Send us a direct message</small></span></a>
     <a class="contact-choice-option" href="https://t.me/Vipvideowala01" target="_blank" rel="noopener noreferrer"><span class="choice-symbol">➤</span><span>Telegram<small>Chat with us on Telegram</small></span></a>
+    <button id="openFreeAssistant" class="contact-choice-option" type="button"><span class="choice-symbol">🤖</span><span>AI Assistant<small>Chat with our free help assistant</small></span></button>
     <button id="closeContactChooser" class="contact-choice-close" type="button">Close</button>
   </div>
 </div>
+<div id="freeAssistant" class="free-assistant-overlay" role="dialog" aria-modal="true" aria-label="Free customer help assistant">
+ <section class="free-assistant-card">
+  <header class="free-assistant-head"><div><strong>🤖 Video Collection Assistant</strong><small>Free instant help · Hindi & English</small></div><button id="closeFreeAssistant" class="free-assistant-close" type="button">Close</button></header>
+  <div id="freeAssistantMessages" class="free-assistant-messages" aria-live="polite"><div class="free-assistant-msg bot">Namaste! 👋 Main Video Collection ka free help assistant hoon. Product price, payment, order status ya renewal ke baare mein poochhein.</div></div>
+  <form id="freeAssistantForm" class="free-assistant-form"><input id="freeAssistantInput" class="free-assistant-input" type="text" maxlength="300" placeholder="Apna sawal likhein..." autocomplete="off" aria-label="Your question"><button class="free-assistant-send" type="submit">Send</button></form>
+ </section>
+</div>
 <script>
 (()=>{const trigger=document.getElementById('contactUsFloat');const dialog=document.getElementById('contactUsChooser');const close=document.getElementById('closeContactChooser');if(!trigger||!dialog||!close)return;const hide=()=>{dialog.classList.remove('show');trigger.focus()};trigger.addEventListener('click',()=>dialog.classList.add('show'));close.addEventListener('click',hide);dialog.addEventListener('click',e=>{if(e.target===dialog)hide()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dialog.classList.contains('show'))hide()})})();
+(()=>{const open=document.getElementById('openFreeAssistant'),panel=document.getElementById('freeAssistant'),close=document.getElementById('closeFreeAssistant'),form=document.getElementById('freeAssistantForm'),input=document.getElementById('freeAssistantInput'),messages=document.getElementById('freeAssistantMessages'),chooser=document.getElementById('contactUsChooser');if(!open||!panel||!close||!form||!input||!messages)return;
+const add=(value,who)=>{const node=document.createElement('div');node.className='free-assistant-msg '+who;node.textContent=value;messages.appendChild(node);messages.scrollTop=messages.scrollHeight};
+const reply=(q)=>{const s=q.toLowerCase();
+if(/^(hi|hello|hey|namaste|नमस्ते|हाय)/.test(s))return 'Namaste! 😊 Product, payment, order aur renewal mein help kar sakta hoon. Aap kya jaanna chahte hain?';
+if(/price|कीमत|दाम|kitne|कितने|product|प्रोडक्ट/.test(s))return 'Products ki prices ₹101, ₹149, ₹201, ₹299, ₹249, ₹199, ₹349 aur ₹499 hain. Exact price product card par dekhein.';
+if(/renew|रिन्यू|3 month|3 महीने|6 month|6 महीने|1 year|1 साल|299|399|599/.test(s))return 'Renewal plans: 3 महीने ₹299, 6 महीने ₹399 aur 1 साल ₹599. Renewal payment admin manually verify karta hai. Approval se pehle content ya Telegram group link nahi milega.';
+if(/payment|पेमेंट|pay|upi|qr|screenshot|स्क्रीनशॉट/.test(s))return 'Website par diya gaya payment option use karein aur screenshot submit karein. Payment approval admin manually karta hai. Assistant payment approve nahi kar sakta.';
+if(/order|ऑर्डर|status|स्टेटस|pending|approved|approval/.test(s))return 'Order status check karne ke liye website menu (☰) mein My Orders kholein aur apna Order Code daalein. Status admin verification ke baad update hota hai.';
+if(/telegram|group|ग्रुप|access|वीडियो|video|content|कंटेंट/.test(s))return 'Telegram group access admin khud deta hai. Renewal approve hone se pehle website par group link ya content access nahi diya jata.';
+if(/contact|support|help|सपोर्ट|मदद/.test(s))return 'Telegram Support: @Vipvideowala01. Instagram option bhi Contact Us popup mein available hai.';
+return 'Is sawal ka jawab mere paas abhi nahi hai. Contact Us popup mein Telegram Support par message karein: @Vipvideowala01.';};
+open.addEventListener('click',()=>{if(chooser)chooser.classList.remove('show');panel.classList.add('show');input.focus()});
+const hide=()=>panel.classList.remove('show');close.addEventListener('click',hide);panel.addEventListener('click',e=>{if(e.target===panel)hide()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('show'))hide()});
+form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;add(q,'user');input.value='';add(reply(q),'bot')});
+})();
 </script>
-
 
 <style>
 /* Continuous Maha Offer ticker: left to right */
