@@ -123,6 +123,22 @@ if(view==='refer'){
  const load=document.createElement('button');load.type='button';load.className='ref-generate';load.textContent='LOAD MY REFERRAL DASHBOARD';
  const message=document.createElement('div');message.className='ref-message';message.setAttribute('aria-live','polite');
  unlock.append(label,help,field,load,message);
+ const invite=document.createElement('div');invite.className='ref-unlock';invite.style.marginTop='12px';
+ const inviteLabel=document.createElement('label');inviteLabel.textContent='Have an Invitation Code?';
+ const inviteHelp=document.createElement('p');inviteHelp.textContent='Enter the code shared by the person who invited you. Apply it before placing your order.';
+ const inviteRow=document.createElement('div');inviteRow.className='refurl';inviteRow.style.marginTop='10px';
+ const inviteField=document.createElement('input');inviteField.id='refInvitationCode';inviteField.placeholder='Enter Invitation Code';inviteField.autocomplete='off';inviteField.maxLength=10;inviteField.style.textTransform='uppercase';
+ const inviteApply=document.createElement('button');inviteApply.type='button';inviteApply.textContent='APPLY';
+ inviteRow.append(inviteField,inviteApply);
+ const inviteMessage=document.createElement('div');inviteMessage.className='ref-message';inviteMessage.setAttribute('aria-live','polite');
+ invite.append(inviteLabel,inviteHelp,inviteRow,inviteMessage);
+ const ownCodeCard=document.createElement('div');ownCodeCard.className='ref-link-card';ownCodeCard.hidden=true;
+ const ownCodeTitle=document.createElement('strong');ownCodeTitle.textContent='YOUR UNIQUE REFERRAL CODE';
+ const ownCodeRow=document.createElement('div');ownCodeRow.className='refurl';
+ const ownCodeValue=document.createElement('input');ownCodeValue.readOnly=true;ownCodeValue.setAttribute('aria-label','Your personal referral code');
+ const ownCodeCopy=document.createElement('button');ownCodeCopy.type='button';ownCodeCopy.textContent='COPY CODE';
+ ownCodeCopy.onclick=async()=>{try{await navigator.clipboard.writeText(ownCodeValue.value);ownCodeCopy.textContent='COPIED ✓';}catch{ownCodeValue.select();document.execCommand('copy');ownCodeCopy.textContent='COPIED ✓';}};
+ ownCodeRow.append(ownCodeValue,ownCodeCopy);ownCodeCard.append(ownCodeTitle,ownCodeRow);
  const linkCard=document.createElement('div');linkCard.className='ref-link-card';linkCard.hidden=true;
  const linkTitle=document.createElement('strong');linkTitle.textContent='YOUR UNIQUE REFERRAL LINK';
  const linkHelp=document.createElement('p');linkHelp.textContent='Share this link. Referrals made through it are tracked to your approved order.';
@@ -137,7 +153,7 @@ if(view==='refer'){
  const stats=document.createElement('div');stats.className='ref-stats';
  const rules=document.createElement('div');rules.className='ref-rules';
  rules.innerHTML='<strong>Commission rules</strong><ul><li>20% commission applies to eligible direct referrals.</li><li>Commission is counted after the referred customer’s payment is approved.</li><li>Each new order can be linked to one referrer; self-referrals are not allowed.</li><li>Rewards are reviewed and paid manually by the admin. They are not automatic payouts.</li></ul>';
- card.append(promo,ribbon,unlock,linkCard,stats,rules);content.replaceChildren(card);
+ card.append(promo,ribbon,unlock,invite,ownCodeCard,linkCard,stats,rules);content.replaceChildren(card);
  const siteBase=location.origin+location.pathname.replace(/menu\.html$/,'index.html');
  async function loadReferralDashboard(){
   const token=field.value.trim();
@@ -149,6 +165,7 @@ if(view==='refer'){
    if(error)throw error;
    const row=Array.isArray(data)?data[0]:data;
    if(!row||!row.referral_code)throw new Error('Referral dashboard is available after your order is approved. Please check your Order Code or contact support.');
+   ownCodeValue.value=row.referral_code;ownCodeCard.hidden=false;
    const personalLink=siteBase+'?ref='+encodeURIComponent(row.referral_code);
    linkInput.value=personalLink;linkCard.hidden=false;
    const values=[['TOTAL REFERRALS',row.total_referrals??0],['APPROVED REFERRALS',row.approved_referrals??0],['PENDING COMMISSION','₹'+(row.pending_reward??0)],['PAID COMMISSION','₹'+(row.paid_reward??0)]];
@@ -160,6 +177,24 @@ if(view==='refer'){
  }
  load.onclick=loadReferralDashboard;
  field.addEventListener('keydown',e=>{if(e.key==='Enter')loadReferralDashboard();});
+ const existingInvitation=localStorage.getItem('vc_referral_code');
+ if(existingInvitation){inviteField.value=existingInvitation;inviteField.disabled=true;inviteApply.disabled=true;inviteApply.textContent='APPLIED ✓';inviteMessage.textContent='An invitation code is already saved on this device for your next order.';}
+ async function applyInvitationCode(){
+  const code=inviteField.value.trim().toUpperCase();
+  if(!/^[A-F0-9]{10}$/.test(code)){inviteMessage.textContent='Enter a valid 10-character invitation code.';return;}
+  inviteApply.disabled=true;inviteApply.textContent='CHECKING…';inviteMessage.textContent='Verifying invitation code…';
+  try{
+   const sb=await getSupabase();
+   const {data,error}=await sb.rpc('validate_referral_code',{p_referral_code:code});
+   if(error)throw error;
+   if(data!==true)throw new Error('This invitation code is invalid or its owner is not approved.');
+   localStorage.setItem('vc_referral_code',code);
+   inviteField.value=code;inviteField.disabled=true;inviteApply.textContent='APPLIED ✓';
+   inviteMessage.textContent='Invitation code applied! Your next eligible order will be linked to this referrer.';
+  }catch(e){inviteApply.disabled=false;inviteApply.textContent='APPLY';inviteMessage.textContent=e.message||'Could not verify this code. Please try again.';}
+ }
+ inviteApply.onclick=applyInvitationCode;
+ inviteField.addEventListener('keydown',e=>{if(e.key==='Enter')applyInvitationCode();});
  const savedToken=localStorage.getItem('vc_payment_token');
  if(savedToken){field.value=savedToken;loadReferralDashboard();}
 }
