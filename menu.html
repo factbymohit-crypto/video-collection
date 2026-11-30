@@ -156,6 +156,7 @@ if(view==='refer'){
  const promo=document.createElement('div');promo.className='ref-promo';
  promo.innerHTML='<div class="ref-promo-copy"><span>YOUR PERSONAL REFERRAL</span><strong>Give a link.<br><em>Get 20%.</em></strong><small>Earn direct commission on eligible purchases after approval.</small></div><div class="ref-promo-art"><div class="ref-person">👩🏻‍💻</div><div class="ref-phone-art"><b>Refer & Earn</b><div class="ref-phone-banner">20%<small>DIRECT COMMISSION</small></div><p>Your personal referral link</p><div class="ref-phone-code">UNIQUE LINK ↗</div><div class="ref-phone-share">SHARE LINK</div></div><div class="ref-person">👨🏽‍💻</div></div>';
  const ribbon=document.createElement('div');ribbon.className='ref-ribbon';ribbon.textContent='✦ YOUR PERSONAL REFERRAL DASHBOARD ✦';
+ const loginLink=document.createElement('a');loginLink.className='btn';loginLink.href='menu.html?view=profile&mode=signin';loginLink.textContent='SIGN IN / GOOGLE LOGIN';loginLink.style.cssText='display:none;width:100%;margin-top:12px;text-align:center';
  const unlock=document.createElement('div');unlock.className='ref-unlock';
  const label=document.createElement('label');label.textContent='Your Referral Dashboard';
  const help=document.createElement('p');help.textContent='Your unique 8-digit referral code and personal referral link will appear here automatically after your purchase is approved.';
@@ -194,7 +195,7 @@ if(view==='refer'){
  const rules=document.createElement('div');rules.className='ref-rules';
  rules.innerHTML='<strong>Commission rules</strong><ul><li>20% commission applies to eligible direct referrals.</li><li>Commission is counted after the referred customer’s payment is approved.</li><li>Each new order can be linked to one referrer; self-referrals are not allowed.</li><li>Rewards are reviewed and paid manually by the admin. They are not automatic payouts.</li></ul>';
  unlock.hidden=true;message.style.cssText='text-align:center;padding:12px 4px;font-size:13px;line-height:1.6;color:#e5d1ff';
- card.append(promo,ribbon,message,unlock,invite,ownCodeCard,linkCard,stats,rules);content.replaceChildren(card);
+ card.append(promo,ribbon,message,loginLink,unlock,invite,ownCodeCard,linkCard,stats,rules);content.replaceChildren(card);
  const siteBase=location.origin+location.pathname.replace(/menu\.html$/,'index.html');
  async function loadReferralDashboard(){
   const token=field.value.trim();
@@ -243,12 +244,12 @@ if(view==='refer'){
    try{
     const sb=await getSupabase();
     const {data:{user}}=await sb.auth.getUser();
-    if(!user)return;
+    if(!user){message.textContent='Apna permanent 8-digit referral code aur personal link dekhne ke liye Sign In / Google Login karein. Approved purchase ke baad ye yahin automatically show hoga.';loginLink.style.display='block';return;}
     const {data:myOrders,error}=await sb.rpc('get_my_orders');
     if(error)throw error;
     const approved=(myOrders||[]).find(order=>String(order.status||'').toLowerCase()==='approved'&&order.order_code);
     if(approved){field.value=approved.order_code;loadReferralDashboard();}
-    else message.textContent='Aapka 8-digit referral code aur personal referral link payment approve hone ke baad yahan automatically dikhega.';
+    else message.textContent='Abhi is account par approved purchase nahi mila. Purchase approve hote hi aapka unique 8-digit referral code aur personal referral link yahan automatically show hoga.';
    }catch(e){message.textContent='Referral dashboard abhi load nahi ho paaya. Page refresh karke dobara try karein.';}
   })();
  }
