@@ -36,23 +36,7 @@ footer{text-align:center;color:#777;font-size:11px;padding:20px}
 .ref-link-card .refurl{margin-top:10px}.ref-link-card .refurl button{white-space:nowrap}
 .ref-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:13px}
 .ref-stat{padding:13px;border:1px solid #55426c;border-radius:11px;background:#ffffff08}.ref-stat strong{display:block;color:#f0d58d;font-size:22px}.ref-stat span{display:block;color:#cbbbd9;font-size:11px;margin-top:4px}
-.vip-member{margin-top:14px;padding:16px;border:1px solid #d5b7ff;border-radius:15px;background:linear-gradient(130deg,#38234e,#171222 65%);box-shadow:0 8px 22px #0006}
-.vip-member .vip-top{display:flex;justify-content:space-between;gap:10px;align-items:center;color:#f0d9ff;font-size:10px;font-weight:900;letter-spacing:1.5px}
-.vip-member .vip-name{font-size:22px;font-weight:900;color:#fff;margin:12px 0 4px}
-.vip-member .vip-id{font-size:11px;color:#d3c1e6;letter-spacing:1px}
-.vip-member .vip-meta{display:flex;justify-content:space-between;gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid #ffffff24;color:#cbb9dc;font-size:11px}
-.leaderboard{margin-top:14px;padding:15px;border:1px solid #8062a6;border-radius:14px;background:#100d18}
-.leaderboard h3{margin:0 0 10px;color:#e4c9ff;font-size:15px}
-.leader-trending{text-align:center;margin:2px 0 12px;color:#ffca83;font-size:10px;font-weight:1000;letter-spacing:2px}
-.leader-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:14px;align-items:end}
-.leader-top-card{min-width:0;text-align:center;padding:12px 5px;border:1px solid #8062a6;border-radius:12px;background:linear-gradient(160deg,#38234e,#171222);box-shadow:0 7px 18px #0005}
-.leader-top-card.first{padding-top:18px;border-color:#f0d58d;background:linear-gradient(160deg,#59431e,#21172e)}
-.leader-top-medal{font-size:24px;line-height:1.2}.leader-top-rank{display:block;margin:5px 0;color:#f3d58d;font-size:11px;font-weight:1000}
-.leader-top-name{display:block;overflow-wrap:anywhere;color:#fff;font-size:10px;font-weight:800;line-height:1.35}
-.leader-top-count{display:block;margin-top:7px;color:#e4c9ff;font-size:11px;font-weight:900}
-.leader-row{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;padding:10px 4px;border-bottom:1px solid #ffffff16;font-size:12px;color:#eee}
-.leader-row:last-child{border:0}.leader-rank{color:#f3d58d;font-weight:900}.leader-count{color:#d8c1ff;font-weight:900}
-.leader-list-heading{margin:10px 0 3px;color:#d9c5f1;font-size:11px;font-weight:900;letter-spacing:1px}
+
 
 .ref-rules{margin-top:14px;padding:14px;border:1px solid #493b56;border-radius:12px;background:#0e0b13;color:#d5c9df;font-size:12px;line-height:1.65}
 .ref-rules>strong{color:#f1d58c;font-size:13px}.ref-rules ul{padding-left:18px;margin:8px 0 0}
@@ -194,37 +178,10 @@ if(view==='refer'){
  const share=document.createElement('button');share.type='button';share.className='ref-generate';share.textContent='SHARE MY LINK';share.style.marginTop='10px';
  share.onclick=async()=>{const url=linkInput.value;if(navigator.share){try{await navigator.share({title:'Join Video Collection',text:'Use my referral link — I earn 20% on eligible approved purchases.',url});}catch(e){}}else{try{await navigator.clipboard.writeText(url);share.textContent='LINK COPIED ✓';}catch{linkInput.select();document.execCommand('copy');share.textContent='LINK COPIED ✓';}}};
  linkCard.append(share);
- const vip=document.createElement('section');vip.className='vip-member';vip.hidden=true;
- const vipTop=document.createElement('div');vipTop.className='vip-top';vipTop.innerHTML='<span>VIDEO COLLECTION</span><span>✦ VIP MEMBER</span>';
- const vipName=document.createElement('div');vipName.className='vip-name';
- const vipId=document.createElement('div');vipId.className='vip-id';
- const vipMeta=document.createElement('div');vipMeta.className='vip-meta';
- const vipJoined=document.createElement('span');const vipLevel=document.createElement('strong');vipLevel.textContent='GOLD ACCESS';
- vipMeta.append(vipJoined,vipLevel);vip.append(vipTop,vipName,vipId,vipMeta);
- const leaderboard=document.createElement('section');leaderboard.className='leaderboard';
- const leaderboardTitle=document.createElement('h3');leaderboardTitle.textContent='🏆 Top Referral Members';
- const leaderboardList=document.createElement('div');leaderboardList.textContent='Loading leaderboard…';
- leaderboard.append(leaderboardTitle,leaderboardList);leaderboard.hidden=true;
- const viewLeaderboard=document.createElement('button');viewLeaderboard.type='button';viewLeaderboard.className='ref-generate';viewLeaderboard.textContent='🏆 VIEW LEADERBOARD';viewLeaderboard.style.marginTop='12px';
- function renderLeaderboard(leaders,error){
-  leaderboardList.replaceChildren();
-  if(error){leaderboardList.textContent='Leaderboard abhi load nahi ho paaya.';return;}
-  const demoMode=!leaders?.length;
-  const displayLeaders=demoMode?Array.from({length:100},(_,i)=>({rank_no:i+1,member_label:'Demo Member '+String(i+1).padStart(2,'0'),approved_referrals:Math.max(1,120-Math.round(i*1.2))})):leaders.slice(0,100);
-  if(demoMode){const note=document.createElement('div');note.className='ref-message';note.style.cssText='text-align:center;margin:0 0 12px;padding:9px;border:1px dashed #8062a6;border-radius:9px';note.textContent='✨ DEMO PREVIEW · Ye sample names hain, real referral ranking nahi. Real approved referrals aate hi asli ranking dikhegi.';leaderboardList.append(note);}
-  const trending=document.createElement('div');trending.className='leader-trending';trending.textContent='🔥 TRENDING · TOP 3 REFERRAL MEMBERS';
-  const podium=document.createElement('div');podium.className='leader-podium';const medals=['🥇','🥈','🥉'];
-  displayLeaders.slice(0,3).forEach((item,index)=>{const tile=document.createElement('div');tile.className='leader-top-card'+(index===0?' first':'');const medal=document.createElement('div');medal.className='leader-top-medal';medal.textContent=medals[index];const rank=document.createElement('span');rank.className='leader-top-rank';rank.textContent='#'+item.rank_no;const name=document.createElement('strong');name.className='leader-top-name';name.textContent=item.member_label;const count=document.createElement('span');count.className='leader-top-count';count.textContent=demoMode?String(item.approved_referrals)+' referrals · SAMPLE':String(item.approved_referrals)+' approved';tile.append(medal,rank,name,count);podium.append(tile);});
-  leaderboardList.append(trending,podium);
-  const heading=document.createElement('div');heading.className='leader-list-heading';heading.textContent='RANKING · 4–100';const list=document.createElement('div');
-  displayLeaders.slice(3,100).forEach(item=>{const line=document.createElement('div');line.className='leader-row';const rank=document.createElement('span');rank.className='leader-rank';rank.textContent='#'+item.rank_no;const label=document.createElement('span');label.textContent=item.member_label;const count=document.createElement('strong');count.className='leader-count';count.textContent=demoMode?'SAMPLE':String(item.approved_referrals)+' approved';line.append(rank,label,count);list.append(line);});
-  leaderboardList.append(heading,list);
- }
- viewLeaderboard.onclick=async()=>{const opening=leaderboard.hidden;leaderboard.hidden=!opening;viewLeaderboard.textContent=opening?'✕ HIDE LEADERBOARD':'🏆 VIEW LEADERBOARD';if(opening){leaderboardList.textContent='Loading leaderboard…';try{const sb=await getSupabase();const {data,error}=await sb.rpc('get_referral_leaderboard');renderLeaderboard(data,error);}catch(e){renderLeaderboard(null,e);}}};
  const stats=document.createElement('div');stats.className='ref-stats';
  const rules=document.createElement('div');rules.className='ref-rules';
  rules.innerHTML='<strong>Commission rules</strong><ul><li>Joining Refer & Earn is free. No purchase is required.</li><li>20% commission applies to eligible direct referrals.</li><li>Commission is counted only after the referred customer’s payment is approved by admin.</li><li>Rewards are verified and paid manually. They are not automatic payouts.</li></ul>';
- card.append(promo,ribbon,viewLeaderboard,message,loginLink,ownCodeCard,linkCard,vip,stats,leaderboard,rules);content.replaceChildren(card);
+ card.append(promo,ribbon,message,loginLink,ownCodeCard,linkCard,stats,rules);content.replaceChildren(card);
  const siteBase=location.origin+location.pathname.replace(/menu\.html$/,'index.html');
  let dashboardLoading=false;
  async function loadReferralDashboard(){
@@ -236,11 +193,6 @@ if(view==='refer'){
    if(authError)throw authError;
    if(!user){ownCodeCard.hidden=true;linkCard.hidden=true;stats.replaceChildren();message.textContent='Apna free referral code aur link paane ke liye pehle Google Login / Sign In karein. Kharidari karna zaroori nahi hai.';loginLink.style.display='block';return;}
    loginLink.style.display='none';
-   vip.hidden=false;
-   const memberName=user.user_metadata?.full_name||user.user_metadata?.name||user.email?.split('@')[0]||'Member';
-   vipName.textContent=memberName;
-   vipId.textContent='MEMBER ID · VC-'+user.id.replace(/-/g,'').slice(0,8).toUpperCase();
-   vipJoined.textContent='JOINED · '+new Date(user.created_at).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
    const {data,error}=await sb.rpc('get_my_referral_dashboard');
    if(error)throw error;
    const row=Array.isArray(data)?data[0]:data;
@@ -251,13 +203,9 @@ if(view==='refer'){
    stats.replaceChildren();
    values.forEach(([title,value])=>{const box=document.createElement('div');box.className='ref-stat';const strong=document.createElement('strong');strong.textContent=String(value);const small=document.createElement('small');small.textContent=title;box.append(strong,small);stats.append(box);});
    message.textContent='Aapka personal referral code aur link ready hai. Abhi share karein!';
-   const {data:leaders,error:leaderError}=await sb.rpc('get_referral_leaderboard');
-   if(!leaderboard.hidden)renderLeaderboard(leaders,leaderError);
   }catch(e){message.textContent=e.message||'Referral dashboard load nahi hua. Please refresh karein.';}
   finally{dashboardLoading=false;}
  }
- const refresh=document.createElement('button');refresh.type='button';refresh.className='ref-generate';refresh.textContent='REFRESH MY DASHBOARD';refresh.style.marginTop='12px';refresh.onclick=loadReferralDashboard;
- card.insertBefore(refresh,stats);
  await loadReferralDashboard();
  const refreshTimer=setInterval(()=>{if(document.visibilityState==='visible')loadReferralDashboard();},30000);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadReferralDashboard();});
