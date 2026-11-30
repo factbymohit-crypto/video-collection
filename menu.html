@@ -16,6 +16,29 @@ main{max-width:760px;margin:18px auto 50px;padding:0 16px}.hero{border:1px solid
 .status{padding:13px;border-radius:10px;background:#211d15;color:#f2d68e;line-height:1.6;font-size:14px;overflow-wrap:anywhere}
 footer{text-align:center;color:#777;font-size:11px;padding:20px}
 @media(max-width:480px){.hero{padding:21px 16px}.panel{padding:15px}.top{padding-top:16px}}
+
+.ref-hero{background:radial-gradient(circle at 50% 0,#4a2b68 0,#21152d 44%,#111018 100%);border-color:#9c76c7;text-align:center;box-shadow:0 14px 38px #0009,0 0 28px #8e5dc522}
+.ref-hero .kicker{color:#e0c4ff}.ref-hero h1{font-size:clamp(27px,7vw,39px)}.ref-hero p{max-width:570px;margin:auto;color:#e0d4ed}
+.ref-dashboard{padding:20px;border:1px solid #8062a8;border-radius:20px;background:linear-gradient(155deg,#21172e,#111018 65%);box-shadow:0 14px 32px #0008}
+.ref-ribbon{text-align:center;color:#e3c7ff;font-size:10px;font-weight:900;letter-spacing:2px}
+.ref-big{text-align:center;font-size:clamp(76px,19vw,108px);line-height:1;font-weight:1000;letter-spacing:-5px;margin:10px 0 0;background:linear-gradient(120deg,#fff0b4,#d9adff 48%,#f0d38c);background-clip:text;-webkit-background-clip:text;color:transparent;text-shadow:0 8px 30px #b98bff22}
+.ref-headline{text-align:center;margin:0;color:#fff;font-size:clamp(20px,5vw,27px);letter-spacing:2px}
+.ref-subline{text-align:center;color:#cfc0df;font-size:13px;line-height:1.6;margin:8px 0 18px}
+.ref-steps{display:grid;gap:9px;margin:18px 0}.ref-step{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid #4b3a60;border-radius:12px;background:#ffffff07}.ref-step>b{flex:0 0 32px;height:32px;display:grid;place-items:center;border-radius:10px;background:#50336e;color:#f0dcff}.ref-step strong{display:block;color:#f5eaff;font-size:13px}.ref-step small{display:block;color:#c1b4ce;line-height:1.5;margin-top:4px;font-size:12px}
+.ref-unlock{padding:16px;border:1px solid #a07ac8;border-radius:15px;background:linear-gradient(145deg,#2a1d39,#17121f)}
+.ref-unlock label{display:block;color:#f1dfff;font-weight:900;font-size:15px}.ref-unlock>p{color:#c9b9d8;font-size:12px;line-height:1.5;margin:7px 0 12px}
+#refOrderCode{display:block;width:100%;padding:14px;border-radius:10px;border:1px solid #745b8d;background:#0e0b13;color:#fff;font-size:14px;outline:none}
+#refOrderCode:focus{border-color:#d0a9fa;box-shadow:0 0 0 3px #a56bda2b}
+.ref-generate{width:100%;margin-top:10px;padding:14px;border:0;border-radius:10px;background:linear-gradient(100deg,#f2d58b,#c69a50);color:#1a1208;font-size:13px;font-weight:1000}
+.ref-message{font-size:12px;line-height:1.5;color:#e5d1ff;margin-top:10px}
+.ref-link-card{margin-top:14px;padding:14px;border:1px solid #d0ad67;border-radius:13px;background:linear-gradient(145deg,#28200f,#15120e)}
+.ref-link-card[hidden]{display:none}.ref-link-card>strong{color:#f3d78e;font-size:12px;letter-spacing:1.3px}.ref-link-card>p{color:#c9bd9f;font-size:12px;margin:6px 0}
+.ref-link-card .refurl{margin-top:10px}.ref-link-card .refurl button{white-space:nowrap}
+.ref-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:13px}
+.ref-stat{padding:13px;border:1px solid #55426c;border-radius:11px;background:#ffffff08}.ref-stat strong{display:block;color:#f0d58d;font-size:22px}.ref-stat span{display:block;color:#cbbbd9;font-size:11px;margin-top:4px}
+.ref-rules{margin-top:14px;padding:14px;border:1px solid #493b56;border-radius:12px;background:#0e0b13;color:#d5c9df;font-size:12px;line-height:1.65}
+.ref-rules>strong{color:#f1d58c;font-size:13px}.ref-rules ul{padding-left:18px;margin:8px 0 0}
+@media(max-width:480px){.ref-dashboard{padding:15px}.ref-unlock{padding:13px}.ref-big{margin-top:14px}}
 </style></head><body>
 <div class="top"><a class="back" href="index.html">← Back to collections</a><div class="brand">VIDEO COLLECTION</div><div class="eyebrow">Your collection. Your convenience.</div></div>
 <main><section class="hero"><div class="kicker" id="kicker">Member centre</div><h1 id="heading">Welcome</h1><p id="intro">Useful information for your Video Collection experience.</p><div class="actions" id="actions"></div></section><section class="content" id="content"></section></main>
@@ -59,34 +82,50 @@ if(view==='support'){
  choices.append(insta,telegram);contact.append(heading,desc,choices);content.append(contact);
 }
 if(view==='refer'){
- const card=document.createElement('article');card.className='panel';
- const title=document.createElement('h2');title.textContent='Your referral dashboard';
- const intro=document.createElement('p');intro.textContent='Enter the Order Code from your approved order to create or view your personal referral link.';
- const codeField=document.createElement('input');codeField.className='field';codeField.id='refOrderCode';codeField.placeholder='Paste your approved Order Code';codeField.autocomplete='off';
- const loadButton=document.createElement('button');loadButton.className='btn';loadButton.textContent='Open my referral dashboard';
- const message=document.createElement('div');message.className='status';message.style.marginTop='12px';message.textContent='Your referral link becomes available after your own order is approved.';
- const stats=document.createElement('div');stats.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px';
- const linkWrap=document.createElement('div');linkWrap.className='refbox';linkWrap.hidden=true;
- const linkLabel=document.createElement('div');linkLabel.className='refsub';linkLabel.textContent='Your personal referral link';
+ document.getElementById('kicker').textContent='Share • Refer • Earn';
+ document.getElementById('heading').textContent='Earn 20% Direct Commission';
+ document.getElementById('intro').textContent='Invite friends to Video Collection with your personal referral link. When someone purchases through your link and their payment is approved, you earn 20% commission on that eligible order.';
+ const hero=document.querySelector('.hero');hero.classList.add('ref-hero');
+ const card=document.createElement('article');card.className='ref-dashboard';
+ const ribbon=document.createElement('div');ribbon.className='ref-ribbon';ribbon.textContent='✦ DIRECT REFERRAL PROGRAM ✦';
+ const percent=document.createElement('div');percent.className='ref-big';percent.textContent='20%';
+ const headline=document.createElement('h2');headline.className='ref-headline';headline.textContent='DIRECT COMMISSION';
+ const sub=document.createElement('p');sub.className='ref-subline';sub.textContent='Earn on every eligible purchase made through your personal link.';
+ const steps=document.createElement('div');steps.className='ref-steps';
+ [['01','Get your link','Unlock your personal referral link using your approved Order Code.'],['02','Share with friends','Send your link to friends. When they open it, the referral is attached to their new order.'],['03','Earn after approval','Get 20% of the eligible order amount after the referred customer’s payment is approved.']];
+ stepsData.forEach(([n,t,d])=>{const item=document.createElement('div');item.className='ref-step';const num=document.createElement('b');num.textContent=n;const wrap=document.createElement('div');const strong=document.createElement('strong');strong.textContent=t;const small=document.createElement('small');small.textContent=d;wrap.append(strong,small);item.append(num,wrap);steps.append(item)});
+ const form=document.createElement('div');form.className='ref-unlock';
+ const label=document.createElement('label');label.textContent='Unlock your personal referral link';label.htmlFor='refOrderCode';
+ const hint=document.createElement('p');hint.textContent='Enter the Order Code from your own approved purchase.';
+ const codeField=document.createElement('input');codeField.id='refOrderCode';codeField.placeholder='Paste your Order Code';codeField.autocomplete='off';
+ const loadButton=document.createElement('button');loadButton.className='ref-generate';loadButton.textContent='Generate My Referral Link';
+ const message=document.createElement('div');message.className='ref-message';message.textContent='Your link is available after your own order has been approved.';
+ const linkWrap=document.createElement('div');linkWrap.className='ref-link-card';linkWrap.hidden=true;
+ const linkTitle=document.createElement('strong');linkTitle.textContent='YOUR PERSONAL REFERRAL LINK';
+ const linkHelp=document.createElement('p');linkHelp.textContent='Copy this link and share it with friends.';
  const linkRow=document.createElement('div');linkRow.className='refurl';
- const linkInput=document.createElement('input');linkInput.readOnly=true;linkInput.setAttribute('aria-label','Your referral link');
- const copy=document.createElement('button');copy.type='button';copy.textContent='Copy';
- copy.onclick=async()=>{try{await navigator.clipboard.writeText(linkInput.value);copy.textContent='Copied!';}catch{linkInput.select();document.execCommand('copy');copy.textContent='Copied!';}};
- linkRow.append(linkInput,copy);linkWrap.append(linkLabel,linkRow);
- card.append(title,intro,codeField,loadButton,message,stats,linkWrap);content.prepend(card);
+ const linkInput=document.createElement('input');linkInput.readOnly=true;linkInput.setAttribute('aria-label','Your personal referral link');
+ const copy=document.createElement('button');copy.type='button';copy.textContent='COPY LINK';
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(linkInput.value);copy.textContent='COPIED ✓';}catch{linkInput.select();document.execCommand('copy');copy.textContent='COPIED ✓';}};
+ linkRow.append(linkInput,copy);linkWrap.append(linkTitle,linkHelp,linkRow);
+ const stats=document.createElement('div');stats.className='ref-stats';
+ const rules=document.createElement('div');rules.className='ref-rules';
+ rules.innerHTML='<strong>Commission rules</strong><ul><li>20% commission is for direct referrals only.</li><li>Commission is added only after the referred order is approved.</li><li>Each new order can be linked to one referrer; self-referrals are not allowed.</li><li>Rewards are reviewed and paid manually by the admin. They are not instant or automatic payouts.</li></ul>';
+ form.append(label,hint,codeField,loadButton,message,linkWrap);
+ card.append(ribbon,percent,headline,sub,steps,form,stats,rules);content.replaceChildren(card);
  const savedToken=localStorage.getItem('vc_payment_token');if(savedToken)codeField.value=savedToken;
  loadButton.onclick=async()=>{
   const token=codeField.value.trim();if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token)){message.textContent='Please enter a valid Order Code.';return;}
-  loadButton.disabled=true;loadButton.textContent='Loading…';message.textContent='Verifying approved order…';stats.innerHTML='';linkWrap.hidden=true;
+  loadButton.disabled=true;loadButton.textContent='PLEASE WAIT…';message.textContent='Checking your order approval…';stats.replaceChildren();linkWrap.hidden=true;
   try{
    const supabase=await getSupabase();const {data,error}=await supabase.rpc('get_referral_dashboard',{p_order_token:token});
-   if(error)throw error;const row=Array.isArray(data)?data[0]:data;if(!row)throw new Error('No referral dashboard was returned.');
-   const base=location.origin+location.pathname.replace(/menu\.html$/,'index.html');
+   if(error)throw error;const row=Array.isArray(data)?data[0]:data;if(!row)throw new Error('Referral details are not available. Please check your Order Code.');
+   const base=location.origin+location.pathname.replace(/menu\\.html$/,'index.html');
    linkInput.value=base+'?ref='+encodeURIComponent(row.referral_code);linkWrap.hidden=false;
-   [['Total referrals',row.total_referrals],['Approved purchases',row.approved_referrals],['Pending reward','₹'+row.pending_reward],['Paid reward','₹'+row.paid_reward]].forEach(([label,value])=>{const tile=document.createElement('div');tile.style.cssText='padding:12px;border:1px solid #514326;border-radius:11px;background:#211a10';const strong=document.createElement('strong');strong.style.cssText='display:block;color:#f2d68e;font-size:21px';strong.textContent=value;const small=document.createElement('small');small.style.color='#c5bdaf';small.textContent=label;tile.append(strong,small);stats.append(tile)});
-   message.textContent='Your referral link is ready. Share it with friends; eligible rewards appear after their orders are approved.';
-  }catch(e){message.textContent=e.message||'Could not load the referral dashboard.';}
-  finally{loadButton.disabled=false;loadButton.textContent='Open my referral dashboard';}
+   [['Total referrals',row.total_referrals],['Approved purchases',row.approved_referrals],['Pending commission','₹'+row.pending_reward],['Paid commission','₹'+row.paid_reward]].forEach(([label,value])=>{const tile=document.createElement('div');tile.className='ref-stat';const strong=document.createElement('strong');strong.textContent=value;const small=document.createElement('span');small.textContent=label;tile.append(strong,small);stats.append(tile)});
+   message.textContent='Your referral link is ready. Share it with friends to earn 20% on eligible direct purchases after approval.';
+  }catch(e){message.textContent=e.message||'Could not load your referral dashboard. Please try again.';}
+  finally{loadButton.disabled=false;loadButton.textContent='Generate My Referral Link';}
  };
 }
 if(view==='orders'){
