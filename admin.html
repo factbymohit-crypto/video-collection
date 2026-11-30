@@ -84,11 +84,23 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
   const $ = id => document.getElementById(id);
   const say = (id, message) => { $(id).textContent = message; };
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  let loadedDashboardUser = null;
   async function showSession() {
     const {data:{session}} = await client.auth.getSession();
     $("login").classList.toggle("hidden", !!session);
     $("dashboard").classList.toggle("hidden", !session);
-    if (session) { await loadRequests(); await loadProducts(); await loadActivity(); await loadReferralRewards(); await loadManagedReferralCode(); startActivityRealtime(); }
+    if (!session) { loadedDashboardUser = null; return; }
+    const userId = session.user?.id || session.user?.email || "admin";
+    if (loadedDashboardUser === userId) return;
+    loadedDashboardUser = userId;
+    startActivityRealtime();
+    await Promise.allSettled([
+      loadRequests(),
+      loadProducts(),
+      loadActivity(),
+      loadReferralRewards(),
+      loadManagedReferralCode()
+    ]);
   }
   async function signIn() {
     say("loginMsg","Signing in…");
@@ -161,8 +173,10 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
     $("overviewApproved").textContent=data.filter(x=>x.status==="approved").length;
     $("pending").innerHTML = pending.length ? "" : '<p class="small">No pending requests.</p>';
     $("reviewed").innerHTML = reviewed.length ? "" : '<p class="small">No reviewed requests.</p>';
-    for (const row of pending) await renderRow(row,"pending");
-    for (const row of reviewed) await renderRow(row,"reviewed");
+    await Promise.all([
+      ...pending.map(row=>renderRow(row,"pending")),
+      ...reviewed.map(row=>renderRow(row,"reviewed"))
+    ]);
     say("msg",`${pending.length} pending · ${reviewed.length} reviewed`);
   }
   async function renderRow(row, target) {
@@ -174,7 +188,7 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
       const {data,error}=await client.storage.from(BUCKET).createSignedUrl(row.screenshot_path,300);
       const proof=wrap.querySelector(".proof");
       if(error) proof.textContent="Screenshot unavailable: "+error.message;
-      else { const url=data.signedUrl; proof.innerHTML=`<a href="${escapeHtml(url)}" target="_blank" rel="noopener">Open payment screenshot</a><img class="proof" src="${escapeHtml(url)}" alt="Payment screenshot">`; }
+      else { const url=data.signedUrl; proof.innerHTML=`<a href="${escapeHtml(url)}" target="_blank" rel="noopener">Open payment screenshot</a><img class="proof" src="${escapeHtml(url)}" alt="Payment screenshot" loading="lazy" decoding="async">`; }
     } else wrap.querySelector(".proof").textContent="No screenshot attached.";
     if(row.status==="pending"){
       const actions=wrap.querySelector(".actions");
