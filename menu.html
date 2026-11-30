@@ -219,8 +219,8 @@ if(view==='refer'){
  inviteRow.append(inviteField,inviteApply);
  const inviteMessage=document.createElement('div');inviteMessage.className='ref-message';inviteMessage.setAttribute('aria-live','polite');
  invite.append(inviteLabel,inviteHelp,inviteRow,inviteMessage);card.insertBefore(invite,rules);
- const existingInvitation=localStorage.getItem('vc_referral_code');
- if(existingInvitation){inviteField.value=existingInvitation;inviteField.disabled=true;inviteApply.disabled=true;inviteApply.textContent='APPLIED ✓';inviteMessage.textContent='An invitation code is already saved on this device for your next order.';}
+ // Start with a blank invitation field so each visitor can enter the referrer's code they received.
+ localStorage.removeItem('vc_referral_code');
  async function applyInvitationCode(){
   const code=inviteField.value.trim();
   if(!/^[0-9]{8}$/.test(code)){inviteMessage.textContent='Enter a valid 8-digit invitation code.';return;}
