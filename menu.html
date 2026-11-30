@@ -138,7 +138,7 @@ if(view==='refer'){
  const rules=document.createElement('div');rules.className='ref-rules';
  rules.innerHTML='<strong>Commission rules</strong><ul><li>20% commission applies to eligible direct referrals.</li><li>Commission is counted after the referred customer’s payment is approved.</li><li>Each new order can be linked to one referrer; self-referrals are not allowed.</li><li>Rewards are reviewed and paid manually by the admin. They are not automatic payouts.</li></ul>';
  card.append(promo,ribbon,unlock,linkCard,stats,rules);content.replaceChildren(card);
- const siteBase=location.origin+location.pathname.replace(/menu\\.html$/,'index.html');
+ const siteBase=location.origin+location.pathname.replace(/menu\.html$/,'index.html');
  async function loadReferralDashboard(){
   const token=field.value.trim();
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token)){message.textContent='Please enter a valid Order Code.';return;}
