@@ -238,32 +238,34 @@ if(view==='refer'){
    const {data:leaders,error:leaderError}=await sb.rpc('get_referral_leaderboard');
    leaderboardList.replaceChildren();
    if(leaderError){leaderboardList.textContent='Leaderboard abhi load nahi ho paaya.';}
-   else if(!leaders?.length){leaderboardList.textContent='Abhi leaderboard par koi approved referral nahi hai. Aap pehle ban sakte hain!';}
    else {
+    const demoMode=!leaders?.length;
+    const displayLeaders=demoMode?Array.from({length:100},(_,i)=>({rank_no:i+1,member_label:'Demo Member '+String(i+1).padStart(2,'0'),approved_referrals:null})):leaders.slice(0,100);
+    if(demoMode){
+     const demoNote=document.createElement('div');demoNote.className='ref-message';demoNote.style.cssText='text-align:center;margin:0 0 12px;padding:9px;border:1px dashed #8062a6;border-radius:9px';demoNote.textContent='✨ DEMO PREVIEW · Ye sample names hain, real referral ranking nahi. Real approved referrals aate hi asli ranking dikhegi.';leaderboardList.append(demoNote);
+    }
     const trending=document.createElement('div');trending.className='leader-trending';trending.textContent='🔥 TRENDING · TOP 3 REFERRAL MEMBERS';
     const podium=document.createElement('div');podium.className='leader-podium';
     const medals=['🥇','🥈','🥉'];
-    leaders.slice(0,3).forEach((item,index)=>{
+    displayLeaders.slice(0,3).forEach((item,index)=>{
      const tile=document.createElement('div');tile.className='leader-top-card'+(index===0?' first':'');
      const medal=document.createElement('div');medal.className='leader-top-medal';medal.textContent=medals[index];
      const rank=document.createElement('span');rank.className='leader-top-rank';rank.textContent='#'+item.rank_no;
      const name=document.createElement('strong');name.className='leader-top-name';name.textContent=item.member_label;
-     const count=document.createElement('span');count.className='leader-top-count';count.textContent=String(item.approved_referrals)+' approved';
+     const count=document.createElement('span');count.className='leader-top-count';count.textContent=demoMode?'SAMPLE':String(item.approved_referrals)+' approved';
      tile.append(medal,rank,name,count);podium.append(tile);
     });
     leaderboardList.append(trending,podium);
-    if(leaders.length>3){
-     const heading=document.createElement('div');heading.className='leader-list-heading';heading.textContent='RANKING · 4–100';
-     const list=document.createElement('div');
-     leaders.slice(3,100).forEach(item=>{
-      const line=document.createElement('div');line.className='leader-row';
-      const rank=document.createElement('span');rank.className='leader-rank';rank.textContent='#'+item.rank_no;
-      const label=document.createElement('span');label.textContent=item.member_label;
-      const count=document.createElement('strong');count.className='leader-count';count.textContent=String(item.approved_referrals)+' approved';
-      line.append(rank,label,count);list.append(line);
-     });
-     leaderboardList.append(heading,list);
-    }
+    const heading=document.createElement('div');heading.className='leader-list-heading';heading.textContent='RANKING · 4–100';
+    const list=document.createElement('div');
+    displayLeaders.slice(3,100).forEach(item=>{
+     const line=document.createElement('div');line.className='leader-row';
+     const rank=document.createElement('span');rank.className='leader-rank';rank.textContent='#'+item.rank_no;
+     const label=document.createElement('span');label.textContent=item.member_label;
+     const count=document.createElement('strong');count.className='leader-count';count.textContent=demoMode?'SAMPLE':String(item.approved_referrals)+' approved';
+     line.append(rank,label,count);list.append(line);
+    });
+    leaderboardList.append(heading,list);
    }
   }catch(e){message.textContent=e.message||'Referral dashboard load nahi hua. Please refresh karein.';}
   finally{dashboardLoading=false;}
