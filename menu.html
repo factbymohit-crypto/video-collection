@@ -119,11 +119,11 @@ if(view==='rewards'){
    const row=Array.isArray(data)?data[0]:data;
    if(!row)throw new Error('Wallet details abhi available nahi hain.');
    const items=[
-    ['WALLET BALANCE',rupee(row.available_balance),'Available amount after pending withdrawal requests'],
-    ['ADD FUNDS',rupee(row.total_reward),'Total commission added from approved referrals'],
-    ['WITHDRAWAL BALANCE',rupee(row.available_balance),'Amount currently eligible for withdrawal']
+    ['✦  WALLET BALANCE',rupee(row.available_balance),'Ready to withdraw after pending requests',true],
+    ['＋  ADD FUNDS',rupee(row.total_reward),'Commission earned from approved referrals',false],
+    ['↗  WITHDRAWAL BALANCE',rupee(row.available_balance),'Currently available for withdrawal',false]
    ];
-   items.forEach(([label,value,detail])=>{const box=document.createElement('div');box.style.cssText='padding:16px 12px;border:1px solid #9b753d;border-radius:14px;background:#100d16;text-align:center;min-width:0';const name=document.createElement('div');name.textContent=label;name.style.cssText='font-size:11px;letter-spacing:.7px;color:#e3c27e;font-weight:700';const amount=document.createElement('strong');amount.textContent=value;amount.style.cssText='display:block;font-size:24px;color:#fff;margin:12px 0 8px;overflow-wrap:anywhere';const note=document.createElement('small');note.textContent=detail;note.style.cssText='color:#c9bdcf;line-height:1.4';box.append(name,amount,note);tiles.append(box);});
+   items.forEach(([label,value,detail,featured],index)=>{const box=document.createElement('div');box.style.cssText=featured?'grid-column:1/-1;padding:23px 18px;border:1px solid #e8c477;border-radius:18px;background:radial-gradient(ellipse at top right,#59402a 0%,#21192a 48%,#100d16 100%);text-align:left;min-width:0;position:relative;overflow:hidden;box-shadow:0 10px 28px #0007':'padding:17px 13px;border:1px solid #66502f;border-radius:16px;background:linear-gradient(145deg,#201a27,#100d16);text-align:left;min-width:0';const name=document.createElement('div');name.textContent=label;name.style.cssText='font-size:11px;letter-spacing:1px;color:#e8c477;font-weight:800';const amount=document.createElement('strong');amount.textContent=value;amount.style.cssText='display:block;font-size:'+(featured?'34px':'23px')+';color:#fff;margin:13px 0 7px;overflow-wrap:anywhere;letter-spacing:.2px';const note=document.createElement('small');note.textContent=detail;note.style.cssText='color:#c9bdcf;line-height:1.45;font-size:11px';box.append(name,amount,note);tiles.append(box);});
    status.textContent='Referral code: '+row.referral_code+' · Total referrals: '+(row.total_referrals||0)+' · Approved: '+(row.approved_referrals||0);
    const {data:withdrawals,error:withdrawError}=await sb.rpc('get_my_referral_withdrawals');
    const title=document.createElement('h3');title.textContent='WITHDRAWAL HISTORY';title.style.cssText='color:#f4cf82;margin:18px 0 8px';history.append(title);
