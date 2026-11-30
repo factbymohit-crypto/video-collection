@@ -67,7 +67,7 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
       <p class="small">Set the single website-wide referral code. Choose an approved Order Code whose account will receive the 20% referral rewards. This does not change product payments.</p>
       <p id="managedReferralCurrent" class="status">Loading current referral code…</p>
       <input id="managedReferralOrder" type="text" autocomplete="off" placeholder="Approved Order Code (owner of referral rewards)">
-      <input id="managedReferralCode" type="text" maxlength="24" autocomplete="off" placeholder="Your code, e.g. VIDEO20">
+      <input id="managedReferralCode" type="text" maxlength="24" autocomplete="off" placeholder="10-character code, e.g. A1B2C3D4E5">
       <button id="saveManagedReferral" type="button">Save Referral Code</button>
       <p id="managedReferralMsg" class="small" aria-live="polite"></p>
     </div>
@@ -100,11 +100,11 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
   async function loadManagedReferralCode(){
     const msg=$("managedReferralMsg"),current=$("managedReferralCurrent");
     msg.textContent="";current.textContent="Loading current referral code…";
-    const {data,error}=await client.rpc("admin_get_referral_settings");
+    const {data,error}=await client.rpc("admin_get_site_referral_settings");
     if(error){current.textContent="Could not load current code.";msg.textContent=error.message;return;}
     const row=Array.isArray(data)?data[0]:data;
     if(!row){current.textContent="No website referral code is active yet.";return;}
-    current.textContent="Active code: "+row.referral_code+" · Rewards go to: "+(row.referrer_name||"Approved order owner");
+    current.textContent="Active code: "+row.referral_code+" · Rewards go to: "+(row.owner_name||"Approved order owner");
     $("managedReferralCode").value=row.referral_code;
   }
   $("saveManagedReferral").addEventListener("click",async()=>{
@@ -112,9 +112,9 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
     const code=$("managedReferralCode").value.trim().toUpperCase();
     const button=$("saveManagedReferral"),msg=$("managedReferralMsg");
     if(!token||!code){msg.textContent="Enter both the approved Order Code and the referral code.";return;}
-    if(!/^[A-Z0-9]{4,24}$/.test(code)){msg.textContent="Use 4–24 letters or numbers for the referral code.";return;}
+    if(!/^[A-F0-9]{10}$/.test(code)){msg.textContent="Use exactly 10 characters: A–F and 0–9.";return;}
     button.disabled=true;button.textContent="Saving…";msg.textContent="Verifying approved order and saving code…";
-    const {data,error}=await client.rpc("admin_set_referral_settings",{p_order_token:token,p_code:code});
+    const {data,error}=await client.rpc("admin_save_site_referral",{p_order_token:token,p_referral_code:code});
     if(error){msg.textContent=error.message;button.disabled=false;button.textContent="Save Referral Code";return;}
     msg.textContent="Saved. Website Refer & Earn now uses "+data+".";
     $("managedReferralOrder").value="";
