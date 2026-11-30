@@ -63,6 +63,7 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
     <div class="panel"><h2>Live website activity</h2><p class="small">Recent page visits and key actions. Visitor identity is not collected; sessions use a random browser ID.</p><p id="onlineCount" class="status">Connecting to live visitor count…</p><div class="actions"><button id="activityRefresh" type="button" class="secondary">Refresh activity</button></div><p id="activitySummary" class="small">Loading activity…</p><div id="activityFeed"></div></div>
     <div class="panel" id="pendingVisitorsPanel"><h2>Pending Customers</h2><p class="small">Visitors who clicked through to payment but have not submitted a payment request. Visitors are shown as anonymous browser sessions; no personal WhatsApp number or identity is collected.</p><div class="actions"><button id="pendingVisitorsRefresh" type="button" class="secondary">Refresh pending customers</button></div><p id="pendingVisitorsSummary" class="small">Loading pending customers…</p><div id="pendingVisitorsList"></div></div>
     <div class="panel" id="referralRewardsPanel"><h2>Refer &amp; Earn — Reward Payouts</h2><p class="small">Rewards are created only after a referred order is approved. Verify the referral and send the 20% payout manually from your UPI app; then enter its transaction reference below.</p><div class="actions"><button id="refreshReferralRewards" type="button" class="secondary">Refresh referral rewards</button></div><p id="referralAdminMsg" class="small" aria-live="polite">Loading referral rewards…</p><div id="referralRewardsList"></div></div>
+    <div class="panel" id="referralWithdrawalsPanel"><h2>My Rewards — Withdrawal Requests</h2><p class="small">Users can request a payout from an available referral balance of ₹300 or more. Verify the UPI ID, send payment manually, then mark the request as paid with its transaction reference.</p><div class="actions"><button id="refreshReferralWithdrawals" type="button" class="secondary">Refresh withdrawal requests</button></div><p id="referralWithdrawalsMsg" class="small" aria-live="polite">Loading withdrawal requests…</p><div id="referralWithdrawalsList"></div></div>
     <div class="panel" id="manageReferralCode">
       <h2>Manage Referral Code</h2>
       <p class="small">Set the single website-wide referral code. Choose an approved Order Code whose account will receive the 20% referral rewards. This does not change product payments.</p>
@@ -171,6 +172,34 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
     }
   }
   $("refreshReferralRewards").addEventListener("click",loadReferralRewards);
+
+  async function loadReferralWithdrawals(){
+    const host=$("referralWithdrawalsList"),msg=$("referralWithdrawalsMsg");
+    msg.textContent="Loading withdrawal requests…";host.replaceChildren();
+    const {data,error}=await client.rpc("admin_list_referral_withdrawals");
+    if(error){msg.textContent="Could not load withdrawals: "+error.message;return;}
+    if(!data||!data.length){msg.textContent="No withdrawal requests yet.";return;}
+    const pending=data.filter(x=>x.status==="pending");
+    msg.textContent=data.length+" request(s) · "+pending.length+" awaiting review";
+    for(const row of data){
+      const card=document.createElement("article");card.className="item";
+      const details=document.createElement("div");details.className="meta";
+      details.innerHTML="<b>"+escapeHtml(row.member_email)+"</b><br>Amount: ₹"+escapeHtml(row.amount)+" · UPI: <b>"+escapeHtml(row.upi_id)+"</b><br>Status: <span class='status'>"+escapeHtml(row.status)+"</span>";
+      card.append(details);
+      if(row.status==="pending"){
+        const input=document.createElement("input");input.placeholder="UPI transaction reference";input.maxLength=100;
+        const actions=document.createElement("div");actions.className="actions";
+        const paid=document.createElement("button");paid.textContent="Mark as paid";
+        paid.onclick=async()=>{if(!input.value.trim()){msg.textContent="Enter transaction reference first.";return;}if(!confirm("Confirm ₹"+row.amount+" was sent to "+row.upi_id+"?"))return;paid.disabled=true;const {error}=await client.rpc("admin_update_referral_withdrawal",{p_withdrawal_id:row.id,p_status:"paid",p_payout_reference:input.value.trim()});if(error){msg.textContent="Could not update: "+error.message;paid.disabled=false;return;}await loadReferralWithdrawals();};
+        const reject=document.createElement("button");reject.className="reject";reject.textContent="Reject";
+        reject.onclick=async()=>{if(!confirm("Reject this withdrawal request? Reserved balance will be released."))return;reject.disabled=true;const {error}=await client.rpc("admin_update_referral_withdrawal",{p_withdrawal_id:row.id,p_status:"rejected",p_payout_reference:null});if(error){msg.textContent="Could not reject: "+error.message;reject.disabled=false;return;}await loadReferralWithdrawals();};
+        actions.append(paid,reject);card.append(input,actions);
+      }else if(row.payout_reference){const ref=document.createElement("p");ref.className="small";ref.textContent="Transaction reference: "+row.payout_reference;card.append(ref);}
+      host.append(card);
+    }
+  }
+  $("refreshReferralWithdrawals").addEventListener("click",loadReferralWithdrawals);
+
 
   async function loadCustomerReviews(){
     const host=$("customerReviewsList"),msg=$("customerReviewsMsg");
