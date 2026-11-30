@@ -298,18 +298,20 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
     $("productsList").innerHTML=data.map(p=>`
       <article class="item">
         <div class="meta"><b>${escapeHtml(p.title)}</b><br>${escapeHtml(p.category||"No category")} · ₹${escapeHtml(p.price)} ${p.original_price ? " · MRP ₹"+escapeHtml(p.original_price):""}<br>
-        <span class="status">${p.is_active?"Visible":"Hidden"} · ${p.is_trending?"Trending":"Normal"}</span> · Order: ${escapeHtml(p.sort_order)} · Lessons: ${escapeHtml(p.videos||0)}</div>
+        <span class="status">${p.is_active?"Visible":"Hidden"} · ${p.is_trending?"Trending":"Normal"} · ${p.badge==="SPECIAL DEAL"?"Special Deal ON":"Special Deal OFF"}</span> · Order: ${escapeHtml(p.sort_order)} · Lessons: ${escapeHtml(p.videos||0)}</div>
         ${p.image_url ? '<img class="proof" src="'+escapeHtml(p.image_url)+'" alt="Product image">' : '<p class="small">No image set</p>'}
         <div class="actions">
           <button type="button" data-edit="${escapeHtml(p.id)}" class="secondary">Edit</button>
           <button type="button" data-toggle="${escapeHtml(p.id)}" class="secondary">${p.is_active?"Hide":"Show"}</button>
           <button type="button" data-trend="${escapeHtml(p.id)}" class="secondary">${p.is_trending?"Untrend":"Trending ON"}</button>
+          <button type="button" data-special="${escapeHtml(p.id)}" class="secondary">${p.badge==="SPECIAL DEAL"?"Special Deal OFF":"Special Deal ON"}</button>
           <button type="button" data-delete="${escapeHtml(p.id)}" class="reject">Delete</button>
         </div>
       </article>`).join("");
     $("productsList").querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editProduct(data.find(p=>p.id===b.dataset.edit))));
     $("productsList").querySelectorAll("[data-toggle]").forEach(b=>b.addEventListener("click",()=>toggleProduct(data.find(p=>p.id===b.dataset.toggle),"is_active")));
     $("productsList").querySelectorAll("[data-trend]").forEach(b=>b.addEventListener("click",()=>toggleProduct(data.find(p=>p.id===b.dataset.trend),"is_trending")));
+    $("productsList").querySelectorAll("[data-special]").forEach(b=>b.addEventListener("click",()=>toggleSpecialDeal(data.find(p=>p.id===b.dataset.special))));
     $("productsList").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>deleteProduct(data.find(p=>p.id===b.dataset.delete))));
   }
   function editProduct(p){
@@ -372,6 +374,14 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
     if(error){productMsg("Update failed: "+error.message);return;}
     await loadProducts();
     productMsg(field==="is_active"?(next?"Product is now visible.":"Product is now hidden."):(next?"Marked as trending.":"Trending removed."));
+  }
+  async function toggleSpecialDeal(p){
+    if(!p)return;
+    const next=p.badge==="SPECIAL DEAL"?null:"SPECIAL DEAL";
+    const {error}=await client.from("products").update({badge:next}).eq("id",p.id);
+    if(error){productMsg("Special Deal update failed: "+error.message);return;}
+    await loadProducts();
+    productMsg(next?"SPECIAL DEAL badge enabled for "+p.title+".":"SPECIAL DEAL badge removed from "+p.title+".");
   }
   async function deleteProduct(p){
     if(!p||!confirm("Permanently delete product '"+p.title+"'?"))return;
