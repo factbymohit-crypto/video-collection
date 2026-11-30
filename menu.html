@@ -94,7 +94,7 @@ document.title='Video Collection | '+data.h;
 document.getElementById('kicker').textContent=data.k;
 document.getElementById('heading').textContent=data.h;
 document.getElementById('intro').textContent=data.i;
-if(view==='rewards'){document.getElementById('kicker').hidden=true;document.getElementById('heading').hidden=true;document.getElementById('intro').hidden=true;}
+if(view==='rewards'){document.querySelector('main > .hero')?.remove();}
 const content=document.getElementById('content');
 function panel(title,body){const el=document.createElement('article');el.className='panel';const h=document.createElement('h2');h.textContent=title;const p=document.createElement('p');p.textContent=body;el.append(h,p);content.append(el)}
 data.blocks.forEach(([title,body])=>panel(title,body));
