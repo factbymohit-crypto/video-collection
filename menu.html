@@ -97,6 +97,43 @@ document.getElementById('intro').textContent=data.i;
 const content=document.getElementById('content');
 function panel(title,body){const el=document.createElement('article');el.className='panel';const h=document.createElement('h2');h.textContent=title;const p=document.createElement('p');p.textContent=body;el.append(h,p);content.append(el)}
 data.blocks.forEach(([title,body])=>panel(title,body));
+if(view==='rewards'){
+ content.replaceChildren();actions.replaceChildren();
+ const card=document.createElement('section');card.className='panel';card.style.cssText='border:1px solid #b98b42;background:linear-gradient(145deg,#17111f,#24182a);border-radius:18px;padding:20px;box-shadow:0 12px 35px #0006';
+ const heading=document.createElement('h2');heading.textContent='MY REWARDS WALLET';heading.style.cssText='color:#f4cf82;text-align:center;letter-spacing:1px';
+ const sub=document.createElement('p');sub.textContent='Your direct referral commission and withdrawal balance';sub.style.textAlign='center';
+ const status=document.createElement('p');status.textContent='Checking your account…';status.style.cssText='text-align:center;color:#e8d7b5';
+ const tiles=document.createElement('div');tiles.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:18px 0';
+ const request=document.createElement('a');request.className='btn';request.href='menu.html?view=refer';request.textContent='Open Refer & Earn / Request Withdrawal';
+ const history=document.createElement('div');history.style.cssText='margin-top:16px';
+ card.append(heading,sub,status,tiles,request,history);content.append(card);
+ const rupee=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+ (async()=>{
+  try{
+   const sb=await getSupabase();
+   const {data:{user},error:authError}=await sb.auth.getUser();
+   if(authError)throw authError;
+   if(!user){status.textContent='Wallet dekhne ke liye pehle login karein.';request.textContent='Login / Create Account';request.href='menu.html?view=refer';return;}
+   const {data,error}=await sb.rpc('get_my_referral_wallet');
+   if(error)throw error;
+   const row=Array.isArray(data)?data[0]:data;
+   if(!row)throw new Error('Wallet details abhi available nahi hain.');
+   const items=[
+    ['WALLET BALANCE',rupee(row.available_balance),'Available amount after pending withdrawal requests'],
+    ['ADD FUNDS',rupee(row.total_reward),'Total commission added from approved referrals'],
+    ['WITHDRAWAL BALANCE',rupee(row.available_balance),'Amount currently eligible for withdrawal']
+   ];
+   items.forEach(([label,value,detail])=>{const box=document.createElement('div');box.style.cssText='padding:16px 12px;border:1px solid #9b753d;border-radius:14px;background:#100d16;text-align:center;min-width:0';const name=document.createElement('div');name.textContent=label;name.style.cssText='font-size:11px;letter-spacing:.7px;color:#e3c27e;font-weight:700';const amount=document.createElement('strong');amount.textContent=value;amount.style.cssText='display:block;font-size:24px;color:#fff;margin:12px 0 8px;overflow-wrap:anywhere';const note=document.createElement('small');note.textContent=detail;note.style.cssText='color:#c9bdcf;line-height:1.4';box.append(name,amount,note);tiles.append(box);});
+   status.textContent='Referral code: '+row.referral_code+' · Total referrals: '+(row.total_referrals||0)+' · Approved: '+(row.approved_referrals||0);
+   const {data:withdrawals,error:withdrawError}=await sb.rpc('get_my_referral_withdrawals');
+   const title=document.createElement('h3');title.textContent='WITHDRAWAL HISTORY';title.style.cssText='color:#f4cf82;margin:18px 0 8px';history.append(title);
+   if(withdrawError){const p=document.createElement('p');p.textContent='Withdrawal history could not be loaded.';history.append(p);}
+   else if(!withdrawals?.length){const p=document.createElement('p');p.textContent='No withdrawal requests yet.';history.append(p);}
+   else withdrawals.forEach(w=>{const p=document.createElement('p');p.style.cssText='padding:10px 0;border-top:1px solid #514326';p.textContent=rupee(w.amount)+' · '+w.status.toUpperCase()+' · '+new Date(w.created_at).toLocaleDateString('en-IN');history.append(p);});
+  }catch(e){status.textContent=e.message||'Wallet load nahi ho paaya. Thodi der baad refresh karein.';}
+ })();
+}
+
 const actions=document.getElementById('actions');
 function action(label,href,secondary=false){const a=document.createElement('a');a.className='btn'+(secondary?' secondary':'');a.textContent=label;a.href=href;actions.append(a)}
 action('Explore collections','index.html');
