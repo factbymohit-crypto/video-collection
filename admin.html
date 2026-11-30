@@ -62,6 +62,15 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
     <div class="panel"><h2>Business Overview</h2><p class="small">Read-only snapshot from your existing orders and activity records. No payment settings are changed here.</p><div class="overview-grid"><div class="overview-tile"><strong id="overviewRequests">—</strong><span>Requests in latest 100</span></div><div class="overview-tile"><strong id="overviewPending">—</strong><span>Pending review</span></div><div class="overview-tile"><strong id="overviewApproved">—</strong><span>Approved</span></div><div class="overview-tile"><strong id="overviewToday">—</strong><span>Visitor sessions today</span></div></div><p class="overview-note">Figures refresh when the dashboard loads or you refresh activity/requests. Approved count is not a payout statement.</p></div>
     <div class="panel"><h2>Live website activity</h2><p class="small">Recent page visits and key actions. Visitor identity is not collected; sessions use a random browser ID.</p><p id="onlineCount" class="status">Connecting to live visitor count…</p><div class="actions"><button id="activityRefresh" type="button" class="secondary">Refresh activity</button></div><p id="activitySummary" class="small">Loading activity…</p><div id="activityFeed"></div></div>
     <div class="panel" id="referralRewardsPanel"><h2>Refer &amp; Earn — Reward Payouts</h2><p class="small">Rewards are created only after a referred order is approved. Verify the referral and send the 20% payout manually from your UPI app; then enter its transaction reference below.</p><div class="actions"><button id="refreshReferralRewards" type="button" class="secondary">Refresh referral rewards</button></div><p id="referralAdminMsg" class="small" aria-live="polite">Loading referral rewards…</p><div id="referralRewardsList"></div></div>
+    <div class="panel" id="manageReferralCode">
+      <h2>Manage Referral Code</h2>
+      <p class="small">Set the single website-wide referral code. Choose an approved Order Code whose account will receive the 20% referral rewards. This does not change product payments.</p>
+      <p id="managedReferralCurrent" class="status">Loading current referral code…</p>
+      <input id="managedReferralOrder" type="text" autocomplete="off" placeholder="Approved Order Code (owner of referral rewards)">
+      <input id="managedReferralCode" type="text" maxlength="24" autocomplete="off" placeholder="Your code, e.g. VIDEO20">
+      <button id="saveManagedReferral" type="button">Save Referral Code</button>
+      <p id="managedReferralMsg" class="small" aria-live="polite"></p>
+    </div>
     <div class="panel"><h2>Pending requests</h2><div id="pending"></div></div>
     <div class="panel"><h2>Reviewed requests</h2><div id="reviewed"></div></div>
   </section>
@@ -79,7 +88,7 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
     const {data:{session}} = await client.auth.getSession();
     $("login").classList.toggle("hidden", !!session);
     $("dashboard").classList.toggle("hidden", !session);
-    if (session) { await loadRequests(); await loadProducts(); await loadActivity(); await loadReferralRewards(); startActivityRealtime(); }
+    if (session) { await loadRequests(); await loadProducts(); await loadActivity(); await loadReferralRewards(); await loadManagedReferralCode(); startActivityRealtime(); }
   }
   async function signIn() {
     say("loginMsg","Signing in…");
@@ -88,6 +97,31 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
     say("loginMsg","");
     await showSession();
   }
+  async function loadManagedReferralCode(){
+    const msg=$("managedReferralMsg"),current=$("managedReferralCurrent");
+    msg.textContent="";current.textContent="Loading current referral code…";
+    const {data,error}=await client.rpc("admin_get_referral_settings");
+    if(error){current.textContent="Could not load current code.";msg.textContent=error.message;return;}
+    const row=Array.isArray(data)?data[0]:data;
+    if(!row){current.textContent="No website referral code is active yet.";return;}
+    current.textContent="Active code: "+row.referral_code+" · Rewards go to: "+(row.referrer_name||"Approved order owner");
+    $("managedReferralCode").value=row.referral_code;
+  }
+  $("saveManagedReferral").addEventListener("click",async()=>{
+    const token=$("managedReferralOrder").value.trim();
+    const code=$("managedReferralCode").value.trim().toUpperCase();
+    const button=$("saveManagedReferral"),msg=$("managedReferralMsg");
+    if(!token||!code){msg.textContent="Enter both the approved Order Code and the referral code.";return;}
+    if(!/^[A-Z0-9]{4,24}$/.test(code)){msg.textContent="Use 4–24 letters or numbers for the referral code.";return;}
+    button.disabled=true;button.textContent="Saving…";msg.textContent="Verifying approved order and saving code…";
+    const {data,error}=await client.rpc("admin_set_referral_settings",{p_order_token:token,p_code:code});
+    if(error){msg.textContent=error.message;button.disabled=false;button.textContent="Save Referral Code";return;}
+    msg.textContent="Saved. Website Refer & Earn now uses "+data+".";
+    $("managedReferralOrder").value="";
+    await loadManagedReferralCode();
+    button.disabled=false;button.textContent="Save Referral Code";
+  });
+
   async function loadReferralRewards(){
     const host=$("referralRewardsList"),msg=$("referralAdminMsg");
     msg.textContent="Loading referral rewards…";host.innerHTML="";
