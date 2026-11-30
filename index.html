@@ -121,6 +121,7 @@ header p{display:table;margin:10px auto 0;padding:6px 13px;border:1px solid #735
 .review-form{margin-top:14px;padding-top:13px;border-top:1px solid #4d3a61}.review-form h3{margin:0 0 6px;color:#e9d4ff;font-size:17px}
 .review-form .field{border-color:#60477d;background:#0e0b14}
 @media(max-width:520px){.customer-reviews{margin:18px 12px;padding:12px}}
+.front-my-orders{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:13px auto 0;padding:9px 17px;border:1px solid #a98445;border-radius:30px;background:linear-gradient(110deg,#2b2039,#17121f);color:#f4d68b;text-decoration:none;font-size:12px;font-weight:800;letter-spacing:.3px;box-shadow:0 5px 16px #0006}.front-my-orders-arrow{font-size:15px;color:#d9b45b}
 </style></head><body>
 
 <button class="site-menu-toggle" id="siteMenuToggle" aria-label="Open menu" aria-expanded="false">☰</button>
@@ -139,7 +140,8 @@ header p{display:table;margin:10px auto 0;padding:6px 13px;border:1px solid #735
   <button class="site-menu-item" data-menu-action="legal"><span class="site-menu-icon">📜</span>Privacy &amp; Terms</button>
   <div class="site-menu-note">Helpful information, order guidance and support — all in one place.</div>
 </nav>
-<header><h1>VIDEO COLLECTION</h1><p>SELECT YOUR COLLECTION</p></header>
+<header><h1>VIDEO COLLECTION</h1><p>SELECT YOUR COLLECTION</p><a class="front-my-orders" href="menu.html?view=orders"><span aria-hidden="true">📦</span> My Orders <span class="front-my-orders-arrow">→</span></a>
+</header>
 <section class="trust-strip" aria-label="Customer information">
   <div class="trust-item"><span class="trust-icon" aria-hidden="true">₹</span><span>UPI PAYMENT</span></div>
   <div class="trust-item"><span class="trust-icon" aria-hidden="true">🎧</span><span>SUPPORT AVAILABLE</span></div>
@@ -204,7 +206,7 @@ header p{display:table;margin:10px auto 0;padding:6px 13px;border:1px solid #735
     <p class="muted" id="reviewMessage" aria-live="polite"></p>
   </div>
 </section>
-<section class="order-code-box" style="max-width:520px;margin:8px auto 14px;padding:12px;border:1px solid #8a6b35;border-radius:14px;background:#17130d"><h3 style="margin:0 0 8px;color:#e6c477">Already placed an order?</h3><p class="muted" style="margin:0 0 10px">Enter your Order Code to check approval on this phone.</p><input id="orderCodeInput" class="field" placeholder="Paste your Order Code" autocomplete="off"><button class="btn secondary" style="margin-top:9px;width:100%" onclick="lookupOrderCode()">Check my order</button></section>
+
 <div class="modal" id="statusModal"><div class="dialog"><button class="close" onclick="document.getElementById('statusModal').classList.remove('show')">×</button><h2>Payment status</h2><div id="statusMsg" class="status">Checking your request…</div></div></div>
 <div class="modal" id="adminModal"><div class="dialog" style="width:min(100%,760px)"><button class="close" onclick="location.href=location.pathname">×</button><h2>Admin Dashboard</h2><div id="adminLogin"><input class="field" id="adminEmail" type="email" placeholder="Admin email"><input class="field" id="adminPassword" type="password" placeholder="Password"><button class="btn" onclick="adminSignIn()">Login</button></div><div id="adminArea" class="hidden"><button class="btn secondary" onclick="adminSignOut()">Logout</button><div id="requests" class="muted" style="margin-top:14px">Loading requests…</div></div><div id="adminMsg" class="status hidden"></div></div></div>
 <script type="module" src="activity.js"></script>
