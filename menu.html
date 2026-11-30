@@ -225,6 +225,7 @@ if(view==='refer'){
  linkCard.append(share);
  const stats=document.createElement('div');stats.className='ref-stats';
  const wallet=document.createElement('section');wallet.className='ref-link-card';wallet.style.marginTop='14px';
+ wallet.hidden=true; // Rewards wallet is shown only on the separate My Rewards page.
  wallet.innerHTML='<strong>MY REWARDS WALLET</strong><p class="ref-message">Commission is credited after admin approves a referred customer payment.</p><div class="ref-stats" id="walletStats"></div><p class="small">Minimum withdrawal: ₹300. Enter any amount up to your available balance.</p><div class="refurl" style="display:grid;grid-template-columns:1fr"><input id="withdrawAmount" type="number" min="300" step="1" placeholder="Enter withdrawal amount (₹)"><button id="requestWithdrawal" type="button">WITHDRAW</button></div><p id="withdrawMessage" class="ref-message" aria-live="polite"></p><strong style="display:block;margin-top:14px">MY WITHDRAWAL HISTORY</strong><div id="myWithdrawals" class="small">Loading withdrawal history…</div>';
  const rules=document.createElement('div');rules.className='ref-rules';
  rules.innerHTML='<strong>Commission rules</strong><ul><li>Joining Refer & Earn is free. No purchase is required.</li><li>20% commission applies to eligible direct referrals.</li><li>Commission is counted only after the referred customer’s payment is approved by admin.</li><li>Rewards are verified and paid manually. They are not automatic payouts.</li></ul>';
