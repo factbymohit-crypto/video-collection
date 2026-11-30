@@ -157,17 +157,17 @@ if(view==='refer'){
  promo.innerHTML='<div class="ref-promo-copy"><span>YOUR PERSONAL REFERRAL</span><strong>Give a link.<br><em>Get 20%.</em></strong><small>Earn direct commission on eligible purchases after approval.</small></div><div class="ref-promo-art"><div class="ref-person">👩🏻‍💻</div><div class="ref-phone-art"><b>Refer & Earn</b><div class="ref-phone-banner">20%<small>DIRECT COMMISSION</small></div><p>Your personal referral link</p><div class="ref-phone-code">UNIQUE LINK ↗</div><div class="ref-phone-share">SHARE LINK</div></div><div class="ref-person">👨🏽‍💻</div></div>';
  const ribbon=document.createElement('div');ribbon.className='ref-ribbon';ribbon.textContent='✦ YOUR PERSONAL REFERRAL DASHBOARD ✦';
  const unlock=document.createElement('div');unlock.className='ref-unlock';
- const label=document.createElement('label');label.textContent='Enter your approved Order Code';
- const help=document.createElement('p');help.textContent='We use your approved Order Code to load your unique referral link and commission details. Your code stays private.';
+ const label=document.createElement('label');label.textContent='Your Referral Dashboard';
+ const help=document.createElement('p');help.textContent='Your unique 8-digit referral code and personal referral link will appear here automatically after your purchase is approved.';
  const field=document.createElement('input');field.id='refOrderCode';field.placeholder='Paste your Order Code';field.autocomplete='off';
  const load=document.createElement('button');load.type='button';load.className='ref-generate';load.textContent='LOAD MY REFERRAL DASHBOARD';
  const message=document.createElement('div');message.className='ref-message';message.setAttribute('aria-live','polite');
  unlock.append(label,help,field,load,message);
  const invite=document.createElement('div');invite.className='ref-unlock';invite.style.marginTop='12px';
  const inviteLabel=document.createElement('label');inviteLabel.textContent='Have an Invitation Code?';
- const inviteHelp=document.createElement('p');inviteHelp.textContent='Enter the code shared by the person who invited you. Apply it before placing your order.';
+ const inviteHelp=document.createElement('p');inviteHelp.textContent='Enter the 8-digit referral code shared by the person who invited you. Apply it before placing your order.';
  const inviteRow=document.createElement('div');inviteRow.className='refurl';inviteRow.style.marginTop='10px';
- const inviteField=document.createElement('input');inviteField.id='refInvitationCode';inviteField.placeholder='Enter Invitation Code';inviteField.autocomplete='off';inviteField.maxLength=10;inviteField.style.textTransform='uppercase';
+ const inviteField=document.createElement('input');inviteField.id='refInvitationCode';inviteField.placeholder='Enter Invitation Code';inviteField.autocomplete='off';inviteField.maxLength=8;inviteField.style.textTransform='uppercase';
  const inviteApply=document.createElement('button');inviteApply.type='button';inviteApply.textContent='APPLY';
  inviteRow.append(inviteField,inviteApply);
  const inviteMessage=document.createElement('div');inviteMessage.className='ref-message';inviteMessage.setAttribute('aria-live','polite');
@@ -193,7 +193,8 @@ if(view==='refer'){
  const stats=document.createElement('div');stats.className='ref-stats';
  const rules=document.createElement('div');rules.className='ref-rules';
  rules.innerHTML='<strong>Commission rules</strong><ul><li>20% commission applies to eligible direct referrals.</li><li>Commission is counted after the referred customer’s payment is approved.</li><li>Each new order can be linked to one referrer; self-referrals are not allowed.</li><li>Rewards are reviewed and paid manually by the admin. They are not automatic payouts.</li></ul>';
- card.append(promo,ribbon,unlock,invite,ownCodeCard,linkCard,stats,rules);content.replaceChildren(card);
+ unlock.hidden=true;message.style.cssText='text-align:center;padding:12px 4px;font-size:13px;line-height:1.6;color:#e5d1ff';
+ card.append(promo,ribbon,message,unlock,invite,ownCodeCard,linkCard,stats,rules);content.replaceChildren(card);
  const siteBase=location.origin+location.pathname.replace(/menu\.html$/,'index.html');
  async function loadReferralDashboard(){
   const token=field.value.trim();
@@ -221,7 +222,7 @@ if(view==='refer'){
  if(existingInvitation){inviteField.value=existingInvitation;inviteField.disabled=true;inviteApply.disabled=true;inviteApply.textContent='APPLIED ✓';inviteMessage.textContent='An invitation code is already saved on this device for your next order.';}
  async function applyInvitationCode(){
   const code=inviteField.value.trim().toUpperCase();
-  if(!/^[A-F0-9]{10}$/.test(code)){inviteMessage.textContent='Enter a valid 10-character invitation code.';return;}
+  if(!/^[0-9]{8}$/.test(code)){inviteMessage.textContent='Enter a valid 8-digit invitation code.';return;}
   inviteApply.disabled=true;inviteApply.textContent='CHECKING…';inviteMessage.textContent='Verifying invitation code…';
   try{
    const sb=await getSupabase();
@@ -247,8 +248,8 @@ if(view==='refer'){
     if(error)throw error;
     const approved=(myOrders||[]).find(order=>String(order.status||'').toLowerCase()==='approved'&&order.order_code);
     if(approved){field.value=approved.order_code;loadReferralDashboard();}
-    else message.textContent='Aapka referral code payment approve hone ke baad milega. Agar order pehle se approved hai, apna Order Code yahan enter karein.';
-   }catch(e){message.textContent='Referral code load nahi ho paaya. Apna approved Order Code enter karke try karein.';}
+    else message.textContent='Aapka 8-digit referral code aur personal referral link payment approve hone ke baad yahan automatically dikhega.';
+   }catch(e){message.textContent='Referral dashboard abhi load nahi ho paaya. Page refresh karke dobara try karein.';}
   })();
  }
 }
