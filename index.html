@@ -450,4 +450,22 @@ header p{border-color:#7754a0;background:#21172f;color:#e2ceff}
 (()=>{const track=document.getElementById('heroSliderTrack');const dots=[...document.querySelectorAll('.hero-dot')];const viewport=document.querySelector('.hero-slider-viewport');if(!track||dots.length!==3||!viewport)return;let index=0,timer=null,startX=0;const show=(n)=>{index=(n+3)%3;track.style.transform='translateX(-'+(index*100)+'%)';dots.forEach((d,i)=>{d.classList.toggle('active',i===index);if(i===index)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current')})};const stop=()=>{if(timer){clearInterval(timer);timer=null}};const start=()=>{stop();if(!document.hidden&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(()=>show(index+1),3000)};dots.forEach((d,i)=>d.addEventListener('click',()=>{show(i);start()}));viewport.addEventListener('mouseenter',stop);viewport.addEventListener('mouseleave',start);viewport.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX;stop()},{passive:true});viewport.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)show(index+(dx<0?1:-1));start()},{passive:true});document.addEventListener('visibilitychange',start);show(0);start()})();
 </script>
 
+<style>
+.site-footer-links{max-width:980px;margin:0 auto;padding:22px 16px 28px;text-align:center;border-top:1px solid #514326;color:#aaa}
+.site-footer-links strong{display:block;color:#d9b45b;letter-spacing:1.5px;margin-bottom:12px}
+.site-footer-links nav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 20px}
+.site-footer-links a{color:#d8cde6;text-decoration:none;font-size:13px}
+.site-footer-links a:hover{color:#f0d68b;text-decoration:underline}
+.site-footer-links small{display:block;margin-top:15px;color:#777;font-size:11px}
+</style>
+<footer class="site-footer-links" aria-label="Website information links">
+<strong>VIDEO COLLECTION</strong>
+<nav>
+<a href="/about.html">About Us</a>
+<a href="/help.html">Help &amp; Support</a>
+<a href="/faq.html">FAQ</a>
+<a href="/contact.html">Contact Us</a>
+</nav>
+<small>© Video Collection</small>
+</footer>
 </body></html>
