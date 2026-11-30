@@ -233,7 +233,7 @@ const $=id=>document.getElementById(id);
 const menuToggle=$('siteMenuToggle'),menuDrawer=$('siteMenuDrawer'),menuBackdrop=$('siteMenuBackdrop');
 const accountToggle=$('siteAccountToggle'),accountPop=$('siteAccountPop');
 accountToggle.addEventListener('click',()=>{const open=accountPop.classList.toggle('open');accountToggle.setAttribute('aria-expanded',String(open));});
-document.addEventListener('click',e=>{if(!accountPop.contains(e.target)&&e.target!==accountToggle){accountPop.classList.remove('open');accountToggle.setAttribute('aria-expanded','false');}});
+document.addEventListener('click',e=>{if(!accountPop.contains(e.target)&&!accountToggle.contains(e.target)){accountPop.classList.remove('open');accountToggle.setAttribute('aria-expanded','false');}});
 function setMenu(open){menuDrawer.classList.toggle('open',open);menuBackdrop.classList.toggle('open',open);menuDrawer.setAttribute('aria-hidden',String(!open));menuToggle.setAttribute('aria-expanded',String(open));}
 menuToggle.addEventListener('click',()=>setMenu(true));
 $('siteMenuClose').addEventListener('click',()=>setMenu(false));
