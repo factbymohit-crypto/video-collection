@@ -271,7 +271,7 @@ async function checkStatus(token,auto=false){$('statusMsg').textContent='Checkin
 async function loadPublicReviews(){
  const host=$('publicReviews'),summary=$('publicReviewSummary');if(!host)return;
  const {data,error}=await supabase.from('customer_reviews').select('id,customer_name,rating,review_text,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(30);
- if(error){host.innerHTML='<p class="review-empty">Reviews are temporarily unavailable.</p>';return;}
+ if(error){summary.textContent='Example feedback · Customer reviews will load when available';return;}
  host.querySelectorAll('[data-live-review]').forEach(node=>node.remove());
  if(!data||!data.length){summary.textContent='Example feedback · New customer reviews appear after admin approval';return;}
  const avg=data.reduce((s,r)=>s+Number(r.rating),0)/data.length;
