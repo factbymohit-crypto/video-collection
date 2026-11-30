@@ -110,33 +110,58 @@ if(view==='support'){
 if(view==='refer'){
  document.getElementById('kicker').textContent='Share • Refer • Earn';
  document.getElementById('heading').textContent='Earn 20% Direct Commission';
- document.getElementById('intro').textContent='Invite friends to Video Collection with your referral link. When someone purchases through your link and their payment is approved, you earn 20% commission on that eligible order.';
- const hero=document.querySelector('.hero');hero.classList.add('ref-hero');
+ document.getElementById('intro').textContent='Your own referral link, referral activity and commission summary — all in one place.';
+ document.querySelector('.hero').classList.add('ref-hero');
  const card=document.createElement('article');card.className='ref-dashboard';
  const promo=document.createElement('div');promo.className='ref-promo';
- promo.innerHTML='<div class="ref-promo-copy"><span>SHARE WITH FRIENDS</span><strong>Give a link.<br><em>Get 20%.</em></strong><small>Earn direct commission on eligible purchases after approval.</small></div><div class="ref-promo-art"><div class="ref-person">👩🏻‍💻</div><div class="ref-phone-art"><b>Refer & Earn</b><div class="ref-phone-banner">20%<small>DIRECT COMMISSION</small></div><p>Share your referral link</p><div class="ref-phone-code">YOUR REFERRAL LINK　↗</div><div class="ref-phone-share">SHARE LINK</div></div><div class="ref-person">👨🏽‍💻</div></div>';
- const ribbon=document.createElement('div');ribbon.className='ref-ribbon';ribbon.textContent='✦ DIRECT REFERRAL PROGRAM ✦';
- const percent=document.createElement('div');percent.className='ref-big';percent.textContent='20%';
- const headline=document.createElement('h2');headline.className='ref-headline';headline.textContent='DIRECT COMMISSION';
- const sub=document.createElement('p');sub.className='ref-subline';sub.textContent='Share the referral link shown below and earn on eligible purchases after approval.';
- const steps=document.createElement('div');steps.className='ref-steps';
- const stepsData=[['01','Get your link','Copy the referral link shown below and share it with friends.'],['02','Share with friends','Send your link to friends. When they open it, the referral is attached to their new order.'],['03','Earn after approval','Get 20% of the eligible order amount after the referred customer’s payment is approved.']];
- stepsData.forEach(([n,t,d])=>{const item=document.createElement('div');item.className='ref-step';const num=document.createElement('b');num.textContent=n;const wrap=document.createElement('div');const strong=document.createElement('strong');strong.textContent=t;const small=document.createElement('small');small.textContent=d;wrap.append(strong,small);item.append(num,wrap);steps.append(item)});
- const linkWrap=document.createElement('div');linkWrap.className='ref-link-card';linkWrap.hidden=false;
- const linkTitle=document.createElement('strong');linkTitle.textContent='REFER LINK';
- const linkHelp=document.createElement('p');linkHelp.textContent='Share this website link with friends. This is a common link, not a personal referral-tracking link.';
+ promo.innerHTML='<div class="ref-promo-copy"><span>YOUR PERSONAL REFERRAL</span><strong>Give a link.<br><em>Get 20%.</em></strong><small>Earn direct commission on eligible purchases after approval.</small></div><div class="ref-promo-art"><div class="ref-person">👩🏻‍💻</div><div class="ref-phone-art"><b>Refer & Earn</b><div class="ref-phone-banner">20%<small>DIRECT COMMISSION</small></div><p>Your personal referral link</p><div class="ref-phone-code">UNIQUE LINK ↗</div><div class="ref-phone-share">SHARE LINK</div></div><div class="ref-person">👨🏽‍💻</div></div>';
+ const ribbon=document.createElement('div');ribbon.className='ref-ribbon';ribbon.textContent='✦ YOUR PERSONAL REFERRAL DASHBOARD ✦';
+ const unlock=document.createElement('div');unlock.className='ref-unlock';
+ const label=document.createElement('label');label.textContent='Enter your approved Order Code';
+ const help=document.createElement('p');help.textContent='We use your approved Order Code to load your unique referral link and commission details. Your code stays private.';
+ const field=document.createElement('input');field.id='refOrderCode';field.placeholder='Paste your Order Code';field.autocomplete='off';
+ const load=document.createElement('button');load.type='button';load.className='ref-generate';load.textContent='LOAD MY REFERRAL DASHBOARD';
+ const message=document.createElement('div');message.className='ref-message';message.setAttribute('aria-live','polite');
+ unlock.append(label,help,field,load,message);
+ const linkCard=document.createElement('div');linkCard.className='ref-link-card';linkCard.hidden=true;
+ const linkTitle=document.createElement('strong');linkTitle.textContent='YOUR UNIQUE REFERRAL LINK';
+ const linkHelp=document.createElement('p');linkHelp.textContent='Share this link. Referrals made through it are tracked to your approved order.';
  const linkRow=document.createElement('div');linkRow.className='refurl';
- const linkInput=document.createElement('input');linkInput.readOnly=true;linkInput.setAttribute('aria-label','Website link');linkInput.value=location.origin+location.pathname.replace(/menu\\.html$/,'index.html');
+ const linkInput=document.createElement('input');linkInput.readOnly=true;linkInput.setAttribute('aria-label','Your personal referral link');
  const copy=document.createElement('button');copy.type='button';copy.textContent='COPY LINK';
  copy.onclick=async()=>{try{await navigator.clipboard.writeText(linkInput.value);copy.textContent='COPIED ✓';}catch{linkInput.select();document.execCommand('copy');copy.textContent='COPIED ✓';}};
- linkRow.append(linkInput,copy);linkWrap.append(linkTitle,linkHelp,linkRow);
- const siteBase=location.origin+location.pathname.replace(/menu\\.html$/,'index.html');
- linkInput.value=siteBase;
- (async()=>{try{const sb=await getSupabase();const {data,error}=await sb.rpc('get_site_referral_code');if(error)throw error;if(data){linkInput.value=siteBase+'?ref='+encodeURIComponent(data);linkHelp.textContent='Share this active referral link. Eligible purchases are tracked to the code managed by the admin.';}else{linkHelp.textContent='';}}catch(e){linkHelp.textContent='Website link shown. Referral code could not be loaded right now.';}})();
+ linkRow.append(linkInput,copy);linkCard.append(linkTitle,linkHelp,linkRow);
+ const share=document.createElement('button');share.type='button';share.className='ref-generate';share.textContent='SHARE MY LINK';share.style.marginTop='10px';
+ share.onclick=async()=>{const url=linkInput.value;if(navigator.share){try{await navigator.share({title:'Join Video Collection',text:'Use my referral link — I earn 20% on eligible approved purchases.',url});}catch(e){}}else{try{await navigator.clipboard.writeText(url);share.textContent='LINK COPIED ✓';}catch{linkInput.select();document.execCommand('copy');share.textContent='LINK COPIED ✓';}}};
+ linkCard.append(share);
  const stats=document.createElement('div');stats.className='ref-stats';
  const rules=document.createElement('div');rules.className='ref-rules';
- rules.innerHTML='<strong>Commission rules</strong><ul><li>20% commission is for direct referrals only.</li><li>Commission is added only after the referred order is approved.</li><li>Each new order can be linked to one referrer; self-referrals are not allowed.</li><li>Rewards are reviewed and paid manually by the admin. They are not instant or automatic payouts.</li></ul>';
- card.append(promo,ribbon,percent,linkWrap,headline,sub,steps,rules);content.replaceChildren(card);
+ rules.innerHTML='<strong>Commission rules</strong><ul><li>20% commission applies to eligible direct referrals.</li><li>Commission is counted after the referred customer’s payment is approved.</li><li>Each new order can be linked to one referrer; self-referrals are not allowed.</li><li>Rewards are reviewed and paid manually by the admin. They are not automatic payouts.</li></ul>';
+ card.append(promo,ribbon,unlock,linkCard,stats,rules);content.replaceChildren(card);
+ const siteBase=location.origin+location.pathname.replace(/menu\\.html$/,'index.html');
+ async function loadReferralDashboard(){
+  const token=field.value.trim();
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token)){message.textContent='Please enter a valid Order Code.';return;}
+  load.disabled=true;load.textContent='LOADING…';message.textContent='Checking your approved order…';linkCard.hidden=true;stats.replaceChildren();
+  try{
+   const sb=await getSupabase();
+   const {data,error}=await sb.rpc('get_referral_dashboard',{p_order_token:token});
+   if(error)throw error;
+   const row=Array.isArray(data)?data[0]:data;
+   if(!row||!row.referral_code)throw new Error('Referral dashboard is available after your order is approved. Please check your Order Code or contact support.');
+   const personalLink=siteBase+'?ref='+encodeURIComponent(row.referral_code);
+   linkInput.value=personalLink;linkCard.hidden=false;
+   const values=[['TOTAL REFERRALS',row.total_referrals??0],['APPROVED REFERRALS',row.approved_referrals??0],['PENDING COMMISSION','₹'+(row.pending_reward??0)],['PAID COMMISSION','₹'+(row.paid_reward??0)]];
+   values.forEach(([title,value])=>{const box=document.createElement('div');box.className='ref-stat';const strong=document.createElement('strong');strong.textContent=String(value);const small=document.createElement('small');small.textContent=title;box.append(strong,small);stats.append(box);});
+   message.textContent='Your personal referral link is ready. Share it with friends!';
+   localStorage.setItem('vc_payment_token',token);
+  }catch(e){message.textContent=e.message||'Could not load your referral dashboard. Please try again.';}
+  finally{load.disabled=false;load.textContent='REFRESH MY DASHBOARD';}
+ }
+ load.onclick=loadReferralDashboard;
+ field.addEventListener('keydown',e=>{if(e.key==='Enter')loadReferralDashboard();});
+ const savedToken=localStorage.getItem('vc_payment_token');
+ if(savedToken){field.value=savedToken;loadReferralDashboard();}
 }
 if(view==='orders'){
  const p=document.createElement('article');p.className='panel';const h=document.createElement('h2');h.textContent='Latest saved order';const status=document.createElement('div');status.className='status';status.textContent='Checking your saved order…';p.append(h,status);content.append(p);
