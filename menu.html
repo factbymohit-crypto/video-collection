@@ -150,6 +150,7 @@ if(view==='support'){
  choices.append(insta,telegram);contact.append(heading,desc,choices);content.append(contact);
 }
 if(view==='refer'){
+ document.querySelector('.hero').hidden=true;
  document.getElementById('kicker').textContent='Share • Refer • Earn';
  document.getElementById('heading').textContent='Earn 20% Direct Commission';
  document.getElementById('intro').textContent='Get your own referral code and link instantly after free sign-in. No purchase needed.';
@@ -160,7 +161,7 @@ if(view==='refer'){
  const ribbon=document.createElement('div');ribbon.className='ref-ribbon';ribbon.textContent='✦ YOUR PERSONAL REFERRAL DASHBOARD ✦';
  const loginLink=document.createElement('a');loginLink.className='btn';loginLink.href='menu.html?view=profile&mode=signin';loginLink.textContent='SIGN IN / GOOGLE LOGIN';loginLink.style.cssText='display:none;width:100%;margin-top:12px;text-align:center';
  const message=document.createElement('div');message.className='ref-message';message.setAttribute('aria-live','polite');message.style.cssText='text-align:center;padding:12px 4px;font-size:13px;line-height:1.6;color:#e5d1ff';
- const ownCodeCard=document.createElement('div');ownCodeCard.className='ref-link-card';ownCodeCard.hidden=true;
+ const ownCodeCard=document.createElement('div');ownCodeCard.className='ref-link-card';ownCodeCard.hidden=true;ownCodeCard.style.marginTop='12px';
  const ownCodeTitle=document.createElement('strong');ownCodeTitle.textContent='YOUR UNIQUE REFERRAL CODE';
  const ownCodeRow=document.createElement('div');ownCodeRow.className='refurl';
  const ownCodeValue=document.createElement('input');ownCodeValue.readOnly=true;ownCodeValue.setAttribute('aria-label','Your personal referral code');
@@ -174,14 +175,14 @@ if(view==='refer'){
  const linkInput=document.createElement('input');linkInput.readOnly=true;linkInput.setAttribute('aria-label','Your personal referral link');
  const copy=document.createElement('button');copy.type='button';copy.textContent='COPY LINK';
  copy.onclick=async()=>{try{await navigator.clipboard.writeText(linkInput.value);copy.textContent='COPIED ✓';}catch{linkInput.select();document.execCommand('copy');copy.textContent='COPIED ✓';}};
- linkRow.append(linkInput,copy);linkCard.append(linkTitle,linkHelp,linkRow);
+ linkRow.append(linkInput,copy);linkCard.append(linkTitle,linkHelp,linkRow);linkCard.style.cssText='margin-top:14px;padding:0;border:0;background:transparent';
  const share=document.createElement('button');share.type='button';share.className='ref-generate';share.textContent='SHARE MY LINK';share.style.marginTop='10px';
  share.onclick=async()=>{const url=linkInput.value;if(navigator.share){try{await navigator.share({title:'Join Video Collection',text:'Use my referral link — I earn 20% on eligible approved purchases.',url});}catch(e){}}else{try{await navigator.clipboard.writeText(url);share.textContent='LINK COPIED ✓';}catch{linkInput.select();document.execCommand('copy');share.textContent='LINK COPIED ✓';}}};
- linkCard.append(share);
+ linkCard.append(share);ownCodeCard.append(linkCard);
  const stats=document.createElement('div');stats.className='ref-stats';
  const rules=document.createElement('div');rules.className='ref-rules';
  rules.innerHTML='<strong>Commission rules</strong><ul><li>Joining Refer & Earn is free. No purchase is required.</li><li>20% commission applies to eligible direct referrals.</li><li>Commission is counted only after the referred customer’s payment is approved by admin.</li><li>Rewards are verified and paid manually. They are not automatic payouts.</li></ul>';
- card.append(promo,ribbon,message,loginLink,ownCodeCard,linkCard,stats,rules);content.replaceChildren(card);
+ card.append(promo,ribbon,message,loginLink,ownCodeCard,stats,rules);content.replaceChildren(card);
  const siteBase=location.origin+location.pathname.replace(/menu\.html$/,'index.html');
  let dashboardLoading=false;
  async function loadReferralDashboard(){
@@ -191,14 +192,14 @@ if(view==='refer'){
    const sb=await getSupabase();
    const {data:{user},error:authError}=await sb.auth.getUser();
    if(authError)throw authError;
-   if(!user){ownCodeCard.hidden=true;linkCard.hidden=true;stats.replaceChildren();message.textContent='Apna free referral code aur link paane ke liye pehle Google Login / Sign In karein. Kharidari karna zaroori nahi hai.';loginLink.style.display='block';return;}
+   if(!user){ownCodeCard.hidden=true;stats.replaceChildren();message.textContent='Apna free referral code aur link paane ke liye pehle Google Login / Sign In karein. Kharidari karna zaroori nahi hai.';loginLink.style.display='block';return;}
    loginLink.style.display='none';
    const {data,error}=await sb.rpc('get_my_referral_dashboard');
    if(error)throw error;
    const row=Array.isArray(data)?data[0]:data;
    if(!row||!row.referral_code)throw new Error('Referral code abhi create nahi ho paaya. Dobara refresh karein.');
    ownCodeValue.value=row.referral_code;ownCodeCard.hidden=false;
-   linkInput.value=siteBase+'?ref='+encodeURIComponent(row.referral_code);linkCard.hidden=false;
+   linkInput.value=siteBase+'?ref='+encodeURIComponent(row.referral_code);
    const values=[['TOTAL REFERRALS',row.total_referrals??0],['APPROVED REFERRALS',row.approved_referrals??0],['PENDING COMMISSION','₹'+(row.pending_reward??0)],['PAID COMMISSION','₹'+(row.paid_reward??0)]];
    stats.replaceChildren();
    values.forEach(([title,value])=>{const box=document.createElement('div');box.className='ref-stat';const strong=document.createElement('strong');strong.textContent=String(value);const small=document.createElement('small');small.textContent=title;box.append(strong,small);stats.append(box);});
