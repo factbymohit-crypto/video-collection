@@ -113,15 +113,7 @@ header p{display:table;margin:10px auto 0;padding:6px 13px;border:1px solid #735
 
 
 
-.customer-reviews{max-width:760px;margin:24px auto 16px;padding:15px;border:1px solid #654b83;border-radius:15px;background:linear-gradient(145deg,#21172e,#100e18);box-shadow:0 12px 28px #0006}
-.review-summary{margin:10px 0;color:#e9d7ff;font-size:13px}.review-list{display:grid;gap:9px}
-.review-card{padding:11px;border:1px solid #4c3a60;border-radius:10px;background:#15101e}
-.review-card-head{display:flex;justify-content:space-between;gap:8px;color:#f1e3ff;font-size:12px;font-weight:800}
-.review-stars{color:#f1ca70;letter-spacing:1px}.review-card p{margin:7px 0 0;color:#d0c5dc;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
-.review-form{margin-top:14px;padding-top:13px;border-top:1px solid #4d3a61}.review-form h3{margin:0 0 6px;color:#e9d4ff;font-size:17px}
-.review-form .field{border-color:#60477d;background:#0e0b14}
-@media(max-width:520px){.customer-reviews{margin:18px 12px;padding:12px}}
-.front-my-orders{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:13px auto 0;padding:9px 17px;border:1px solid #a98445;border-radius:30px;background:linear-gradient(110deg,#2b2039,#17121f);color:#f4d68b;text-decoration:none;font-size:12px;font-weight:800;letter-spacing:.3px;box-shadow:0 5px 16px #0006}.front-my-orders-arrow{font-size:15px;color:#d9b45b}
+
 </style></head><body>
 
 <button class="site-menu-toggle" id="siteMenuToggle" aria-label="Open menu" aria-expanded="false">☰</button>
@@ -192,21 +184,6 @@ header p{display:table;margin:10px auto 0;padding:6px 13px;border:1px solid #735
 </main>
 <div class="modal" id="payModal"><div class="dialog"><button class="close" onclick="closePay()">×</button><h2 id="payTitle">Payment</h2><div class="muted">Pay the exact amount shown below using any UPI app.</div><div class="deal-line" id="dealLine" aria-label="Discounted offer price"><span class="deal-percent" id="dealPercent"></span><del class="deal-old" id="dealOld"></del><strong class="deal-now" id="payAmount"></strong></div><img class="qr" src="/assets/payment-qr.png" alt="UPI payment QR"><div class="upi">nehadukan@ptyes</div><div class="muted" style="text-align:center">Account name: Pappu Singh</div><a class="btn" id="upiPay" style="display:block;text-align:center;text-decoration:none;margin-top:14px" href="#">Pay with UPI app</a><p class="muted">After completing the payment, tap “I Have Paid” and upload your payment screenshot. Your access will be shared only after manual verification.</p><button class="btn secondary" onclick="showUpload()">I Have Paid</button>
 <div id="uploadArea" class="hidden"><input id="customerName" class="field" placeholder="Your name (optional)" maxlength="80"><label class="muted">Upload payment screenshot (JPG, PNG or WEBP)</label><input id="proof" class="field" type="file" accept="image/jpeg,image/png,image/webp"><button class="btn" id="submitBtn" onclick="submitPayment()">Submit for verification</button></div><div id="payMsg" class="status hidden"></div></div></div>
-<section class="customer-reviews" id="customerReviews">
-  <div class="section-heading"><div><span class="section-kicker">REAL CUSTOMER FEEDBACK</span><h2>Customer Reviews <span>⭐</span></h2></div></div>
-  <div class="review-summary" id="reviewSummary">Loading verified reviews…</div>
-  <div class="review-list" id="reviewList"></div>
-  <div class="review-form">
-    <h3>Share your experience</h3>
-    <p class="muted">Only customers with an approved order can submit one review. Your Order Code verifies your purchase.</p>
-    <input id="reviewOrderCode" class="field" placeholder="Enter your approved Order Code" autocomplete="off">
-    <select id="reviewRating" class="field" aria-label="Choose rating"><option value="5">★★★★★ — Excellent</option><option value="4">★★★★☆ — Very good</option><option value="3">★★★☆☆ — Good</option><option value="2">★★☆☆☆ — Fair</option><option value="1">★☆☆☆☆ — Poor</option></select>
-    <textarea id="reviewText" class="field" rows="3" maxlength="500" placeholder="Write your review (5–500 characters)"></textarea>
-    <button class="btn secondary" id="submitReview" type="button">Submit verified review</button>
-    <p class="muted" id="reviewMessage" aria-live="polite"></p>
-  </div>
-</section>
-
 <div class="modal" id="statusModal"><div class="dialog"><button class="close" onclick="document.getElementById('statusModal').classList.remove('show')">×</button><h2>Payment status</h2><div id="statusMsg" class="status">Checking your request…</div></div></div>
 <div class="modal" id="adminModal"><div class="dialog" style="width:min(100%,760px)"><button class="close" onclick="location.href=location.pathname">×</button><h2>Admin Dashboard</h2><div id="adminLogin"><input class="field" id="adminEmail" type="email" placeholder="Admin email"><input class="field" id="adminPassword" type="password" placeholder="Password"><button class="btn" onclick="adminSignIn()">Login</button></div><div id="adminArea" class="hidden"><button class="btn secondary" onclick="adminSignOut()">Logout</button><div id="requests" class="muted" style="margin-top:14px">Loading requests…</div></div><div id="adminMsg" class="status hidden"></div></div></div>
 <script type="module" src="activity.js"></script>
@@ -269,24 +246,6 @@ document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click'
 loadCatalog();
 $('catalog').addEventListener('click',event=>{const button=event.target.closest('button[data-index]');if(button)openPay(Number(button.dataset.index))});
 
-async function loadCustomerReviews(){
- const {data,error}=await supabase.from('customer_reviews').select('customer_name,rating,review_text,created_at').eq('is_visible',true).order('created_at',{ascending:false}).limit(12);
- if(error){$('reviewSummary').textContent='Customer reviews are temporarily unavailable.';return;}
- const rows=data||[];
- const avg=rows.length?rows.reduce((s,r)=>s+Number(r.rating),0)/rows.length:0;
- $('reviewSummary').textContent=rows.length?('⭐ '+avg.toFixed(1)+' / 5 · '+rows.length+' verified review(s)'):'No customer reviews yet. Be the first verified buyer to share feedback.';
- $('reviewList').innerHTML=rows.map(r=>'<article class="review-card"><div class="review-card-head"><span>'+esc(r.customer_name||'Verified customer')+' <small style="color:#9bd6b0">✓ Verified</small></span><span class="review-stars">'+('★'.repeat(Number(r.rating)))+('☆'.repeat(5-Number(r.rating)))+'</span></div><p>'+esc(r.review_text)+'</p></article>').join('');
-}
-$('submitReview').addEventListener('click',async()=>{
- const code=$('reviewOrderCode').value.trim(),rating=Number($('reviewRating').value),review=$('reviewText').value.trim(),btn=$('submitReview'),msg=$('reviewMessage');
- if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(code)){msg.textContent='Please enter a valid Order Code.';return;}
- if(review.length<5){msg.textContent='Please write at least 5 characters.';return;}
- btn.disabled=true;btn.textContent='Submitting…';msg.textContent='';
- try{const {error}=await supabase.rpc('submit_customer_review',{p_order_code:code,p_rating:rating,p_review_text:review});if(error)throw error;msg.textContent='Thank you! Your verified review has been submitted.';$('reviewOrderCode').value='';$('reviewText').value='';await loadCustomerReviews();}
- catch(e){msg.textContent=e.message||'Could not submit review. Please try again.';}
- finally{btn.disabled=false;btn.textContent='Submit verified review';}
-});
-loadCustomerReviews();
 function openPay(i){selected=cats[i];$('payTitle').textContent=selected.name;const discount=Math.round((selected.mrp-selected.price)/selected.mrp*100);$('dealPercent').textContent='↓'+discount+'%';$('dealOld').textContent='₹'+selected.mrp;$('payAmount').textContent='₹'+selected.price;$('upiPay').href=`upi://pay?pa=nehadukan@ptyes&pn=Pappu%20Singh&am=${selected.price}&cu=INR`;$('uploadArea').classList.add('hidden');$('payMsg').classList.add('hidden');$('proof').value='';$('payModal').classList.add('show')}
 window.closePay=()=> $('payModal').classList.remove('show');
 window.showUpload=()=> $('uploadArea').classList.remove('hidden');
