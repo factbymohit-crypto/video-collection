@@ -204,11 +204,27 @@ if(view==='refer'){
  const leaderboard=document.createElement('section');leaderboard.className='leaderboard';
  const leaderboardTitle=document.createElement('h3');leaderboardTitle.textContent='🏆 Top Referral Members';
  const leaderboardList=document.createElement('div');leaderboardList.textContent='Loading leaderboard…';
- leaderboard.append(leaderboardTitle,leaderboardList);
+ leaderboard.append(leaderboardTitle,leaderboardList);leaderboard.hidden=true;
+ const viewLeaderboard=document.createElement('button');viewLeaderboard.type='button';viewLeaderboard.className='ref-generate';viewLeaderboard.textContent='🏆 VIEW LEADERBOARD';viewLeaderboard.style.marginTop='12px';
+ function renderLeaderboard(leaders,error){
+  leaderboardList.replaceChildren();
+  if(error){leaderboardList.textContent='Leaderboard abhi load nahi ho paaya.';return;}
+  const demoMode=!leaders?.length;
+  const displayLeaders=demoMode?Array.from({length:100},(_,i)=>({rank_no:i+1,member_label:'Demo Member '+String(i+1).padStart(2,'0'),approved_referrals:null})):leaders.slice(0,100);
+  if(demoMode){const note=document.createElement('div');note.className='ref-message';note.style.cssText='text-align:center;margin:0 0 12px;padding:9px;border:1px dashed #8062a6;border-radius:9px';note.textContent='✨ DEMO PREVIEW · Ye sample names hain, real referral ranking nahi. Real approved referrals aate hi asli ranking dikhegi.';leaderboardList.append(note);}
+  const trending=document.createElement('div');trending.className='leader-trending';trending.textContent='🔥 TRENDING · TOP 3 REFERRAL MEMBERS';
+  const podium=document.createElement('div');podium.className='leader-podium';const medals=['🥇','🥈','🥉'];
+  displayLeaders.slice(0,3).forEach((item,index)=>{const tile=document.createElement('div');tile.className='leader-top-card'+(index===0?' first':'');const medal=document.createElement('div');medal.className='leader-top-medal';medal.textContent=medals[index];const rank=document.createElement('span');rank.className='leader-top-rank';rank.textContent='#'+item.rank_no;const name=document.createElement('strong');name.className='leader-top-name';name.textContent=item.member_label;const count=document.createElement('span');count.className='leader-top-count';count.textContent=demoMode?'SAMPLE':String(item.approved_referrals)+' approved';tile.append(medal,rank,name,count);podium.append(tile);});
+  leaderboardList.append(trending,podium);
+  const heading=document.createElement('div');heading.className='leader-list-heading';heading.textContent='RANKING · 4–100';const list=document.createElement('div');
+  displayLeaders.slice(3,100).forEach(item=>{const line=document.createElement('div');line.className='leader-row';const rank=document.createElement('span');rank.className='leader-rank';rank.textContent='#'+item.rank_no;const label=document.createElement('span');label.textContent=item.member_label;const count=document.createElement('strong');count.className='leader-count';count.textContent=demoMode?'SAMPLE':String(item.approved_referrals)+' approved';line.append(rank,label,count);list.append(line);});
+  leaderboardList.append(heading,list);
+ }
+ viewLeaderboard.onclick=async()=>{const opening=leaderboard.hidden;leaderboard.hidden=!opening;viewLeaderboard.textContent=opening?'✕ HIDE LEADERBOARD':'🏆 VIEW LEADERBOARD';if(opening){leaderboardList.textContent='Loading leaderboard…';try{const sb=await getSupabase();const {data,error}=await sb.rpc('get_referral_leaderboard');renderLeaderboard(data,error);}catch(e){renderLeaderboard(null,e);}}};
  const stats=document.createElement('div');stats.className='ref-stats';
  const rules=document.createElement('div');rules.className='ref-rules';
  rules.innerHTML='<strong>Commission rules</strong><ul><li>Joining Refer & Earn is free. No purchase is required.</li><li>20% commission applies to eligible direct referrals.</li><li>Commission is counted only after the referred customer’s payment is approved by admin.</li><li>Rewards are verified and paid manually. They are not automatic payouts.</li></ul>';
- card.append(promo,ribbon,message,loginLink,ownCodeCard,linkCard,vip,stats,leaderboard,rules);content.replaceChildren(card);
+ card.append(promo,ribbon,viewLeaderboard,message,loginLink,ownCodeCard,linkCard,vip,stats,leaderboard,rules);content.replaceChildren(card);
  const siteBase=location.origin+location.pathname.replace(/menu\.html$/,'index.html');
  let dashboardLoading=false;
  async function loadReferralDashboard(){
@@ -236,37 +252,7 @@ if(view==='refer'){
    values.forEach(([title,value])=>{const box=document.createElement('div');box.className='ref-stat';const strong=document.createElement('strong');strong.textContent=String(value);const small=document.createElement('small');small.textContent=title;box.append(strong,small);stats.append(box);});
    message.textContent='Aapka personal referral code aur link ready hai. Abhi share karein!';
    const {data:leaders,error:leaderError}=await sb.rpc('get_referral_leaderboard');
-   leaderboardList.replaceChildren();
-   if(leaderError){leaderboardList.textContent='Leaderboard abhi load nahi ho paaya.';}
-   else {
-    const demoMode=!leaders?.length;
-    const displayLeaders=demoMode?Array.from({length:100},(_,i)=>({rank_no:i+1,member_label:'Demo Member '+String(i+1).padStart(2,'0'),approved_referrals:null})):leaders.slice(0,100);
-    if(demoMode){
-     const demoNote=document.createElement('div');demoNote.className='ref-message';demoNote.style.cssText='text-align:center;margin:0 0 12px;padding:9px;border:1px dashed #8062a6;border-radius:9px';demoNote.textContent='✨ DEMO PREVIEW · Ye sample names hain, real referral ranking nahi. Real approved referrals aate hi asli ranking dikhegi.';leaderboardList.append(demoNote);
-    }
-    const trending=document.createElement('div');trending.className='leader-trending';trending.textContent='🔥 TRENDING · TOP 3 REFERRAL MEMBERS';
-    const podium=document.createElement('div');podium.className='leader-podium';
-    const medals=['🥇','🥈','🥉'];
-    displayLeaders.slice(0,3).forEach((item,index)=>{
-     const tile=document.createElement('div');tile.className='leader-top-card'+(index===0?' first':'');
-     const medal=document.createElement('div');medal.className='leader-top-medal';medal.textContent=medals[index];
-     const rank=document.createElement('span');rank.className='leader-top-rank';rank.textContent='#'+item.rank_no;
-     const name=document.createElement('strong');name.className='leader-top-name';name.textContent=item.member_label;
-     const count=document.createElement('span');count.className='leader-top-count';count.textContent=demoMode?'SAMPLE':String(item.approved_referrals)+' approved';
-     tile.append(medal,rank,name,count);podium.append(tile);
-    });
-    leaderboardList.append(trending,podium);
-    const heading=document.createElement('div');heading.className='leader-list-heading';heading.textContent='RANKING · 4–100';
-    const list=document.createElement('div');
-    displayLeaders.slice(3,100).forEach(item=>{
-     const line=document.createElement('div');line.className='leader-row';
-     const rank=document.createElement('span');rank.className='leader-rank';rank.textContent='#'+item.rank_no;
-     const label=document.createElement('span');label.textContent=item.member_label;
-     const count=document.createElement('strong');count.className='leader-count';count.textContent=demoMode?'SAMPLE':String(item.approved_referrals)+' approved';
-     line.append(rank,label,count);list.append(line);
-    });
-    leaderboardList.append(heading,list);
-   }
+   if(!leaderboard.hidden)renderLeaderboard(leaders,leaderError);
   }catch(e){message.textContent=e.message||'Referral dashboard load nahi hua. Please refresh karein.';}
   finally{dashboardLoading=false;}
  }
