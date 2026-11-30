@@ -64,15 +64,6 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
     <div class="panel" id="pendingVisitorsPanel"><h2>Pending Customers</h2><p class="small">Visitors who clicked through to payment but have not submitted a payment request. Visitors are shown as anonymous browser sessions; no personal WhatsApp number or identity is collected.</p><div class="actions"><button id="pendingVisitorsRefresh" type="button" class="secondary">Refresh pending customers</button></div><p id="pendingVisitorsSummary" class="small">Loading pending customers…</p><div id="pendingVisitorsList"></div></div>
     <div class="panel" id="referralRewardsPanel"><h2>Refer &amp; Earn — Reward Payouts</h2><p class="small">Rewards are created only after a referred order is approved. Verify the referral and send the 20% payout manually from your UPI app; then enter its transaction reference below.</p><div class="actions"><button id="refreshReferralRewards" type="button" class="secondary">Refresh referral rewards</button></div><p id="referralAdminMsg" class="small" aria-live="polite">Loading referral rewards…</p><div id="referralRewardsList"></div></div>
     <div class="panel" id="referralWithdrawalsPanel"><h2>My Rewards — Withdrawal Requests</h2><p class="small">Users can request a payout from an available referral balance of ₹300 or more. Verify the UPI ID, send payment manually, then mark the request as paid with its transaction reference.</p><div class="actions"><button id="refreshReferralWithdrawals" type="button" class="secondary">Refresh withdrawal requests</button></div><p id="referralWithdrawalsMsg" class="small" aria-live="polite">Loading withdrawal requests…</p><div id="referralWithdrawalsList"></div></div>
-    <div class="panel" id="manageReferralCode">
-      <h2>Manage Referral Code</h2>
-      <p class="small">Set the single website-wide referral code. Choose an approved Order Code whose account will receive the 20% referral rewards. This does not change product payments.</p>
-      <p id="managedReferralCurrent" class="status">Loading current referral code…</p>
-      <input id="managedReferralOrder" type="text" autocomplete="off" placeholder="Approved Order Code (owner of referral rewards)">
-      <input id="managedReferralCode" type="text" maxlength="24" autocomplete="off" placeholder="10-character code, e.g. A1B2C3D4E5">
-      <button id="saveManagedReferral" type="button">Save Referral Code</button>
-      <p id="managedReferralMsg" class="small" aria-live="polite"></p>
-    </div>
     <div class="panel" id="customerReviewsPanel">
       <h2>Customer Reviews</h2>
       <p class="small">Review each customer submission. Only approved reviews appear on the public website.</p>
@@ -110,8 +101,7 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
       loadActivity(),
       loadPendingVisitors(),
       loadReferralRewards(),
-      loadReferralWithdrawals(),
-      loadManagedReferralCode()
+      loadReferralWithdrawals()
     ]);
   }
   async function signIn() {
@@ -121,31 +111,6 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
     say("loginMsg","");
     await showSession();
   }
-  async function loadManagedReferralCode(){
-    const msg=$("managedReferralMsg"),current=$("managedReferralCurrent");
-    msg.textContent="";current.textContent="Loading current referral code…";
-    const {data,error}=await client.rpc("admin_get_site_referral_settings");
-    if(error){current.textContent="Could not load current code.";msg.textContent=error.message;return;}
-    const row=Array.isArray(data)?data[0]:data;
-    if(!row){current.textContent="No website referral code is active yet.";return;}
-    current.textContent="Active code: "+row.referral_code+" · Rewards go to: "+(row.owner_name||"Approved order owner");
-    $("managedReferralCode").value=row.referral_code;
-  }
-  $("saveManagedReferral").addEventListener("click",async()=>{
-    const token=$("managedReferralOrder").value.trim();
-    const code=$("managedReferralCode").value.trim().toUpperCase();
-    const button=$("saveManagedReferral"),msg=$("managedReferralMsg");
-    if(!token||!code){msg.textContent="Enter both the approved Order Code and the referral code.";return;}
-    if(!/^[A-F0-9]{10}$/.test(code)){msg.textContent="Use exactly 10 characters: A–F and 0–9.";return;}
-    button.disabled=true;button.textContent="Saving…";msg.textContent="Verifying approved order and saving code…";
-    const {data,error}=await client.rpc("admin_save_site_referral",{p_order_token:token,p_referral_code:code});
-    if(error){msg.textContent=error.message;button.disabled=false;button.textContent="Save Referral Code";return;}
-    msg.textContent="Saved. Website Refer & Earn now uses "+data+".";
-    $("managedReferralOrder").value="";
-    await loadManagedReferralCode();
-    button.disabled=false;button.textContent="Save Referral Code";
-  });
-
   async function loadReferralRewards(){
     const host=$("referralRewardsList"),msg=$("referralAdminMsg");
     msg.textContent="Loading referral rewards…";host.innerHTML="";
