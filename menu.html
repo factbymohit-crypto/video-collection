@@ -102,50 +102,45 @@ action('Explore collections','index.html');
 if(view==='profile'){
  content.replaceChildren();actions.replaceChildren();
  const card=document.createElement('article');card.className='panel';
- const heading=document.createElement('h2');heading.textContent='Your Video Collection Account';
- const intro=document.createElement('p');intro.textContent='Sign in with Google to keep your account and linked orders available when you change phones or browsers.';
- const status=document.createElement('div');status.className='status';status.textContent='Checking your account…';
+ const h=document.createElement('h2');h.textContent='Your Video Collection Account';
+ const intro=document.createElement('p');intro.textContent='Sign in or create an account with your email and password, or continue directly with Google.';
+ const tabs=document.createElement('div');tabs.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0';
+ const si=document.createElement('button');si.className='btn secondary';si.type='button';si.textContent='Sign In';
+ const su=document.createElement('button');su.className='btn secondary';su.type='button';su.textContent='Sign Up';tabs.append(si,su);
+ const form=document.createElement('form');form.style.cssText='display:grid;gap:10px';
+ const email=document.createElement('input');email.className='field';email.type='email';email.placeholder='Email / Gmail address';email.autocomplete='email';email.required=true;
+ const pass=document.createElement('input');pass.className='field';pass.type='password';pass.placeholder='Password (minimum 6 characters)';pass.minLength=6;pass.required=true;
+ const submit=document.createElement('button');submit.className='btn';submit.type='submit';
+ const status=document.createElement('div');status.className='status';status.textContent='Choose Sign In or Sign Up.';
+ const google=document.createElement('button');google.className='btn secondary';google.type='button';google.style.cssText='display:flex;align-items:center;justify-content:center;gap:10px';
+ google.innerHTML='<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"/><path fill="#FF3D00" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z"/><path fill="#4CAF50" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8z"/><path fill="#1976D2" d="M24 12c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3C14.2 15.6 18.7 12 24 12z"/></svg><span>Continue with Google</span>';
+ const note=document.createElement('p');note.style.cssText='font-size:12px;line-height:1.5;color:#bdb0ce';note.textContent='Use the same account whenever you return to restore linked orders across devices.';
  const controls=document.createElement('div');controls.style.cssText='display:grid;gap:10px;margin-top:14px';
- const google=document.createElement('button');google.className='btn';google.type='button';google.textContent='Continue with Google';
- google.onclick=async()=>{google.disabled=true;google.textContent='Connecting…';const sb=await getSupabase();const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname+'?view=profile'}});if(error){status.textContent=error.message;google.disabled=false;google.textContent='Continue with Google';}};
- const note=document.createElement('p');note.className='small';note.textContent='Sign in with Google to keep your account and linked orders available across devices.';
- controls.append(google,note);
  const account=document.createElement('div');account.style.marginTop='14px';
- card.append(heading,intro,status,controls,account);content.append(card);
- const sb=await getSupabase();
+ form.append(email,pass,submit);controls.append(tabs,form,status,google,note);card.append(h,intro,controls,account);content.append(card);
+ const sb=await getSupabase();let mode=new URLSearchParams(location.search).get('mode')==='signup'?'signup':'signin';
+ function setMode(v){mode=v;si.style.opacity=v==='signin'?'1':'.65';su.style.opacity=v==='signup'?'1':'.65';submit.textContent=v==='signin'?'Sign In':'Create Account';pass.autocomplete=v==='signin'?'current-password':'new-password';status.textContent=v==='signin'?'Enter your email and password to sign in.':'Create your account with your email and password.';}
+ si.onclick=()=>setMode('signin');su.onclick=()=>setMode('signup');setMode(mode);
+ form.onsubmit=async ev=>{ev.preventDefault();submit.disabled=true;status.textContent=mode==='signin'?'Signing in…':'Creating account…';try{
+  const r=mode==='signin'?await sb.auth.signInWithPassword({email:email.value.trim(),password:pass.value}):await sb.auth.signUp({email:email.value.trim(),password:pass.value,options:{emailRedirectTo:location.origin+location.pathname+'?view=profile'}});
+  if(r.error)throw r.error;
+  if(mode==='signup'&&!r.data.session)status.textContent='Account created. Check your email and confirm it, then return here to Sign In.';
+  else{status.textContent='Signed in. Loading saved orders…';await loadAccount();}
+ }catch(err){status.textContent=err.message||'Unable to continue. Please try again.';}finally{submit.disabled=false;}};
+ google.onclick=async()=>{google.disabled=true;status.textContent='Connecting to Google…';try{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname+'?view=profile'}});if(error)throw error;}catch(err){status.textContent=err.message||'Google sign-in failed to start.';google.disabled=false;}};
  async function loadAccount(){
-  account.replaceChildren();
-  const {data:{user},error:userError}=await sb.auth.getUser();
-  if(userError){status.textContent='Could not check your sign-in. Please refresh and try again.';return;}
-  if(!user){status.textContent='You are not signed in yet. Choose Continue with Google.';return;}
-  status.textContent='Signed in as '+(user.email||user.user_metadata?.full_name||'Google user');
-  controls.replaceChildren();
-  const signout=document.createElement('button');signout.className='btn secondary';signout.type='button';signout.textContent='Sign out';
-  signout.onclick=async()=>{await sb.auth.signOut();location.reload();};
-  controls.append(signout);
-  const claimTitle=document.createElement('h3');claimTitle.textContent='Restore an old order';
-  const claimHelp=document.createElement('p');claimHelp.textContent='Enter an existing Order Code once to link that order to this account. Do not share the code with anyone.';
+  account.replaceChildren();const {data:{user},error}=await sb.auth.getUser();if(error){status.textContent='Could not check your account. Refresh and try again.';return;}if(!user){status.textContent='Not signed in yet. Use email/password or Google.';return;}
+  status.textContent='Signed in as '+(user.email||'member');controls.replaceChildren();
+  const out=document.createElement('button');out.className='btn secondary';out.type='button';out.textContent='Sign out';out.onclick=async()=>{await sb.auth.signOut();location.href='menu.html?view=profile&mode=signin';};controls.append(out);
+  const t=document.createElement('h3');t.textContent='Restore an old order';const help=document.createElement('p');help.textContent='Enter your existing Order Code once to link that order to this account.';
   const field=document.createElement('input');field.className='field';field.placeholder='Paste your existing Order Code';field.autocomplete='off';
-  const claim=document.createElement('button');claim.className='btn';claim.type='button';claim.textContent='Link my order';
-  const claimMsg=document.createElement('div');claimMsg.className='status';
-  claim.onclick=async()=>{const code=field.value.trim();if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(code)){claimMsg.textContent='Please enter a valid Order Code.';return;}claim.disabled=true;claim.textContent='Linking…';try{const {error}=await sb.rpc('claim_my_order',{p_order_code:code});if(error)throw error;localStorage.setItem('vc_payment_token',code);field.value='';claimMsg.textContent='Order linked successfully.';await showOrders();}catch(e){claimMsg.textContent=e.message||'Could not link this order. Check the code and try again.';}finally{claim.disabled=false;claim.textContent='Link my order';}};
-  const ordersTitle=document.createElement('h3');ordersTitle.textContent='My saved orders';
-  const orders=document.createElement('div');orders.style.cssText='display:grid;gap:10px;margin-top:10px';
-  async function showOrders(){
-   orders.replaceChildren();orders.textContent='Loading your orders…';
-   const {data,error}=await sb.rpc('get_my_orders');
-   orders.replaceChildren();
-   if(error){orders.textContent='Could not load your orders. Please refresh.';return;}
-   if(!data?.length){orders.textContent='No orders linked yet. Enter an old Order Code above, or place your next order while signed in.';return;}
-   data.forEach(row=>{const item=document.createElement('div');item.className='status';const title=document.createElement('strong');title.textContent=(row.category||'Order')+' · ₹'+row.amount+' · '+String(row.status||'pending').toUpperCase();const code=document.createElement('div');code.style.cssText='font-size:11px;overflow-wrap:anywhere;margin:7px 0';code.textContent='Order Code: '+row.order_code;const date=document.createElement('small');date.textContent=row.created_at?new Date(row.created_at).toLocaleString():' ';item.append(title,code,date);orders.append(item);});
-  }
-  account.append(claimTitle,claimHelp,field,claim,claimMsg,ordersTitle,orders);
-  const currentToken=localStorage.getItem('vc_payment_token');
-  if(currentToken){try{await sb.rpc('claim_my_order',{p_order_code:currentToken});}catch{}}
-  await showOrders();
+  const claim=document.createElement('button');claim.className='btn';claim.type='button';claim.textContent='Link my order';const msg=document.createElement('div');msg.className='status';
+  const ot=document.createElement('h3');ot.textContent='My saved orders';const orders=document.createElement('div');orders.style.cssText='display:grid;gap:10px;margin-top:10px';
+  async function showOrders(){orders.replaceChildren();orders.textContent='Loading your orders…';const {data,error}=await sb.rpc('get_my_orders');orders.replaceChildren();if(error){orders.textContent='Could not load your orders. Please refresh.';return;}if(!data?.length){orders.textContent='No linked orders yet. Enter an old Order Code above, or place your next order while signed in.';return;}data.forEach(row=>{const item=document.createElement('div');item.className='status';item.textContent=(row.category||'Order')+' · ₹'+row.amount+' · '+String(row.status||'pending').toUpperCase()+' · '+(row.created_at?new Date(row.created_at).toLocaleString():'');orders.append(item);});}
+  claim.onclick=async()=>{const code=field.value.trim();if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(code)){msg.textContent='Please enter a valid Order Code.';return;}claim.disabled=true;try{const {error}=await sb.rpc('claim_my_order',{p_order_code:code});if(error)throw error;localStorage.setItem('vc_payment_token',code);msg.textContent='Order linked successfully.';await showOrders();}catch(err){msg.textContent=err.message||'Could not link this order.';}finally{claim.disabled=false;}};
+  account.append(t,help,field,claim,msg,ot,orders);const token=localStorage.getItem('vc_payment_token');if(token){try{await sb.rpc('claim_my_order',{p_order_code:token});}catch{}}await showOrders();
  }
- await loadAccount();
- sb.auth.onAuthStateChange((event)=>{if(event==='SIGNED_IN')setTimeout(loadAccount,0);});
+ await loadAccount();sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN')setTimeout(loadAccount,0);});
 }
 
 if(view==='support'){
