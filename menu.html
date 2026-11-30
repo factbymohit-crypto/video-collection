@@ -65,7 +65,7 @@ body{background:radial-gradient(ellipse at 8% 5%,#392052 0,transparent 34%),radi
 #refOrderCode{border-color:#745b8d;background:#0e0b13}
 .ref-generate{background:linear-gradient(100deg,#f5dfa5,#c9a0fa);color:#171020}
 
-</style></head><body>
+.ref-promo{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px;overflow:hidden;margin:-5px -5px 18px;padding:18px 12px 12px;border:1px solid #b77b67;border-radius:17px;background:linear-gradient(135deg,#ffc16f 0%,#ff9b76 58%,#f47b62 100%);color:#21101a;box-shadow:0 10px 24px #0005}.ref-promo-copy>span{display:block;font-size:9px;font-weight:1000;letter-spacing:1.6px;color:#713c35}.ref-promo-copy>strong{display:block;margin:9px 0;font-size:clamp(23px,6vw,34px);line-height:1.04;letter-spacing:-1px;color:#21101a}.ref-promo-copy em{font-style:normal;color:#a83e32}.ref-promo-copy>small{display:block;max-width:180px;font-size:11px;line-height:1.45;color:#55302c}.ref-promo-art{display:flex;align-items:center;justify-content:center;gap:2px;min-width:0}.ref-person{font-size:clamp(20px,7vw,34px);filter:drop-shadow(0 3px 2px #0002)}.ref-phone-art{width:min(100%,145px);padding:10px 7px 12px;border:4px solid #f7f3ef;border-radius:20px;background:#f8f7f5;box-shadow:0 5px 14px #713b3455;text-align:center;color:#17131b;transform:rotate(-2deg)}.ref-phone-art>b{font-size:10px}.ref-phone-banner{margin:9px 0 7px;padding:9px 3px;border-radius:9px;background:linear-gradient(120deg,#ff9a75,#f87955);font-size:27px;line-height:1;font-weight:1000;color:#fff}.ref-phone-banner small{display:block;margin-top:4px;font-size:7px;letter-spacing:1px}.ref-phone-art p{margin:5px 0;font-size:8px;color:#403943}.ref-phone-code{padding:7px 3px;border:1px dashed #594f55;border-radius:7px;font-size:7px;font-weight:900;color:#3c343c}.ref-phone-share{margin-top:8px;padding:7px 3px;border-radius:20px;background:#f77d59;color:white;font-size:8px;font-weight:900;letter-spacing:.5px}.ref-dashboard .ref-ribbon{margin-bottom:4px}@media(max-width:360px){.ref-promo{grid-template-columns:1fr 1fr;padding:14px 8px}.ref-promo-copy>strong{font-size:22px}.ref-person{font-size:19px}.ref-phone-art{width:112px}}</style></head><body>
 <div class="top"><a class="back" href="index.html">← Back to collections</a><div class="brand">VIDEO COLLECTION</div><div class="eyebrow">Your collection. Your convenience.</div></div>
 <main><section class="hero"><div class="kicker" id="kicker">Member centre</div><h1 id="heading">Welcome</h1><p id="intro">Useful information for your Video Collection experience.</p><div class="actions" id="actions"></div></section><section class="content" id="content"></section></main>
 <footer>Video Collection · Please use the official website for orders and payment updates.</footer>
@@ -113,12 +113,14 @@ if(view==='refer'){
  document.getElementById('intro').textContent='Invite friends to Video Collection with your personal referral link. When someone purchases through your link and their payment is approved, you earn 20% commission on that eligible order.';
  const hero=document.querySelector('.hero');hero.classList.add('ref-hero');
  const card=document.createElement('article');card.className='ref-dashboard';
+ const promo=document.createElement('div');promo.className='ref-promo';
+ promo.innerHTML='<div class="ref-promo-copy"><span>SHARE WITH FRIENDS</span><strong>Give a link.<br><em>Get 20%.</em></strong><small>Earn direct commission on eligible purchases after approval.</small></div><div class="ref-promo-art"><div class="ref-person">👩🏻‍💻</div><div class="ref-phone-art"><b>Refer & Earn</b><div class="ref-phone-banner">20%<small>DIRECT COMMISSION</small></div><p>Share your referral link</p><div class="ref-phone-code">YOUR REFERRAL LINK　↗</div><div class="ref-phone-share">SHARE LINK</div></div><div class="ref-person">👨🏽‍💻</div></div>';
  const ribbon=document.createElement('div');ribbon.className='ref-ribbon';ribbon.textContent='✦ DIRECT REFERRAL PROGRAM ✦';
  const percent=document.createElement('div');percent.className='ref-big';percent.textContent='20%';
  const headline=document.createElement('h2');headline.className='ref-headline';headline.textContent='DIRECT COMMISSION';
  const sub=document.createElement('p');sub.className='ref-subline';sub.textContent='Earn on every eligible purchase made through your personal link.';
  const steps=document.createElement('div');steps.className='ref-steps';
- [['01','Get your link','Unlock your personal referral link using your approved Order Code.'],['02','Share with friends','Send your link to friends. When they open it, the referral is attached to their new order.'],['03','Earn after approval','Get 20% of the eligible order amount after the referred customer’s payment is approved.']];
+ const stepsData=[['01','Get your link','Unlock your personal referral link using your approved Order Code.'],['02','Share with friends','Send your link to friends. When they open it, the referral is attached to their new order.'],['03','Earn after approval','Get 20% of the eligible order amount after the referred customer’s payment is approved.']];
  stepsData.forEach(([n,t,d])=>{const item=document.createElement('div');item.className='ref-step';const num=document.createElement('b');num.textContent=n;const wrap=document.createElement('div');const strong=document.createElement('strong');strong.textContent=t;const small=document.createElement('small');small.textContent=d;wrap.append(strong,small);item.append(num,wrap);steps.append(item)});
  const form=document.createElement('div');form.className='ref-unlock';
  const label=document.createElement('label');label.textContent='Unlock your personal referral link';label.htmlFor='refOrderCode';
@@ -141,7 +143,7 @@ if(view==='refer'){
  const rules=document.createElement('div');rules.className='ref-rules';
  rules.innerHTML='<strong>Commission rules</strong><ul><li>20% commission is for direct referrals only.</li><li>Commission is added only after the referred order is approved.</li><li>Each new order can be linked to one referrer; self-referrals are not allowed.</li><li>Rewards are reviewed and paid manually by the admin. They are not instant or automatic payouts.</li></ul>';
  form.append(label,hint,codeField,loadButton,message);
- card.append(ribbon,percent,linkWrap,headline,sub,steps,form,stats,rules);content.replaceChildren(card);
+ card.append(promo,ribbon,percent,linkWrap,headline,sub,steps,form,stats,rules);content.replaceChildren(card);
  const savedToken=localStorage.getItem('vc_payment_token');if(savedToken)codeField.value=savedToken;
  loadButton.onclick=async()=>{
   const token=codeField.value.trim();if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token)){message.textContent='Please enter a valid Order Code.';return;}
