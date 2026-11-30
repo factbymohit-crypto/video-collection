@@ -224,6 +224,7 @@ if(view==='refer'){
  async function applyInvitationCode(){
   const code=inviteField.value.trim();
   if(!/^[0-9]{8}$/.test(code)){inviteMessage.textContent='Enter a valid 8-digit invitation code.';return;}
+  if(ownCodeValue.value && code===ownCodeValue.value.trim()){inviteMessage.textContent='This is your own referral code. Please enter someone else\'s code.';return;}
   inviteApply.disabled=true;inviteApply.textContent='CHECKING…';inviteMessage.textContent='Verifying invitation code…';
   try{
    const sb=await getSupabase();const {data,error}=await sb.rpc('validate_referral_code',{p_referral_code:code});
