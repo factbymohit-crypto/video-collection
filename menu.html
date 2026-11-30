@@ -102,10 +102,10 @@ if(view==='refer'){
  const message=document.createElement('div');message.className='ref-message';message.textContent='Your link is available after your own order has been approved.';
  const linkWrap=document.createElement('div');linkWrap.className='ref-link-card';linkWrap.hidden=false;
  const linkTitle=document.createElement('strong');linkTitle.textContent='REFER LINK';
- const linkHelp=document.createElement('p');linkHelp.textContent='Copy this link and share it with friends.';
+ const linkHelp=document.createElement('p');linkHelp.textContent='Share this website link with friends. This is a common link, not a personal referral-tracking link.';
  const linkRow=document.createElement('div');linkRow.className='refurl';
- const linkInput=document.createElement('input');linkInput.readOnly=true;linkInput.setAttribute('aria-label','Your personal referral link');
- const copy=document.createElement('button');copy.type='button';copy.textContent='COPY LINK';copy.disabled=true;linkInput.placeholder='Your referral link will appear here after verification';
+ const linkInput=document.createElement('input');linkInput.readOnly=true;linkInput.setAttribute('aria-label','Website link');linkInput.value=location.origin+location.pathname.replace(/menu\\.html$/,'index.html');
+ const copy=document.createElement('button');copy.type='button';copy.textContent='COPY LINK';
  copy.onclick=async()=>{try{await navigator.clipboard.writeText(linkInput.value);copy.textContent='COPIED ✓';}catch{linkInput.select();document.execCommand('copy');copy.textContent='COPIED ✓';}};
  linkRow.append(linkInput,copy);linkWrap.append(linkTitle,linkHelp,linkRow);
  const stats=document.createElement('div');stats.className='ref-stats';
