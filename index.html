@@ -9,6 +9,37 @@
 .trust-icon{font-size:17px;line-height:1}
 @media(max-width:520px){.trust-strip{gap:6px;padding:0 12px;margin-bottom:12px}.trust-item{min-height:54px;flex-direction:column;gap:4px;padding:7px 3px;font-size:9px;letter-spacing:.2px}.trust-icon{font-size:16px}}
 
+
+/* Lightweight 3-slide hero carousel */
+.hero-slider{max-width:980px;margin:8px auto 14px;padding:0 16px}
+.hero-slider-viewport{overflow:hidden;border-radius:16px;border:1px solid #755a9a;box-shadow:0 12px 30px #0009,0 0 24px #9d6bdf22;background:#100d18;touch-action:pan-y}
+.hero-slider-track{display:flex;transition:transform .55s cubic-bezier(.22,.75,.25,1);will-change:transform}
+.hero-slide{position:relative;flex:0 0 100%;min-width:0;min-height:clamp(128px,24vw,210px);height:clamp(128px,24vw,210px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;padding:15px 14px}
+.hero-slide-image{padding:0;background:#17121f}
+.hero-slide-image img{display:block;width:100%;height:100%;object-fit:cover}
+.hero-slide-ref{color:#fff4d6;background:radial-gradient(ellipse at 50% 0,#68408c 0,#29183e 45%,#100d1b 100%)}
+.hero-slide-ref:before,.hero-slide-support:before{content:"";position:absolute;inset:9px;border:1px solid #e5c47a66;border-radius:12px;pointer-events:none}
+.hero-ref-orbit{position:absolute;right:8%;top:8%;font-size:64px;color:#f6d98c33}
+.hero-slide-kicker{font-size:clamp(9px,2vw,12px);font-weight:900;letter-spacing:2.5px;color:#e7ccff;z-index:1}
+.hero-slide-title{font-size:clamp(23px,5.5vw,42px);line-height:1.05;font-weight:1000;letter-spacing:1px;margin:6px 0 3px;text-shadow:0 4px 18px #0008;z-index:1}
+.hero-slide-title span{color:#f3d58b}
+.hero-slide-copy{font-size:clamp(10px,2.4vw,14px);color:#e5d9f3;z-index:1}
+.hero-commission{display:flex;align-items:center;gap:9px;margin:7px 0;color:#ffe39a;font-size:clamp(20px,4.8vw,32px);font-weight:1000;z-index:1}
+.hero-commission small{font-size:clamp(8px,1.8vw,11px);letter-spacing:1.5px;border-left:1px solid #f3d58b88;padding-left:9px}
+.hero-slide-cta{display:inline-flex;align-items:center;gap:12px;padding:7px 16px;border-radius:30px;background:linear-gradient(110deg,#f5dc9c,#b88b42);color:#21142d;text-decoration:none;font-size:10px;font-weight:1000;letter-spacing:.8px;z-index:1;box-shadow:0 4px 16px #0005}
+.hero-slide-support{color:#fff;background:radial-gradient(ellipse at 50% 0,#254b68 0,#17283e 48%,#0d111d 100%)}
+.hero-slide-support .hero-slide-kicker{color:#bce7ff}
+.hero-slide-support .hero-slide-title span{color:#a9ddff}
+.hero-slide-support .hero-slide-copy{color:#d5eaff}
+.hero-social-links{display:flex;gap:10px;margin-top:10px;z-index:1}
+.hero-social-links a{display:flex;align-items:center;gap:7px;padding:7px 15px;border:1px solid #b8dfff88;border-radius:30px;background:#ffffff12;color:#fff;text-decoration:none;font-size:12px;font-weight:800;box-shadow:0 4px 14px #0004}
+.hero-social-links svg{width:17px;height:17px}
+.hero-slider-dots{display:flex;justify-content:center;gap:7px;padding-top:9px}
+.hero-dot{width:7px;height:7px;border:0;border-radius:99px;padding:0;background:#79658f;cursor:pointer;transition:width .2s,background .2s}
+.hero-dot.active{width:22px;background:#d8b6ff}
+@media(max-width:520px){.hero-slider{padding:0 12px;margin-bottom:12px}.hero-slide{min-height:126px;height:126px;padding:12px 10px}.hero-slide-title{margin:5px 0 2px}.hero-commission{margin:5px 0}.hero-slide-cta{padding:6px 13px;font-size:9px}.hero-social-links{margin-top:8px}.hero-social-links a{padding:6px 12px}}
+@media(prefers-reduced-motion:reduce){.hero-slider-track,.hero-dot{transition:none}}
+
 /* Slide-out navigation drawer */
 .site-menu-toggle{position:fixed;top:36px;left:12px;z-index:100002;width:26px;height:26px;border:1px solid #8b6c35;border-radius:7px;background:#17130c;color:#f4d68b;font-size:15px;line-height:1;box-shadow:0 4px 14px #0008;cursor:pointer}
 .site-menu-backdrop{position:fixed;inset:0;z-index:100003;background:#000b;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
@@ -95,7 +126,41 @@ header p{display:table;margin:10px auto 0;padding:6px 13px;border:1px solid #735
   <div class="trust-item"><span class="trust-icon" aria-hidden="true">🎧</span><span>SUPPORT AVAILABLE</span></div>
   <div class="trust-item"><span class="trust-icon" aria-hidden="true">✓</span><span>ACCESS AFTER APPROVAL</span></div>
 </section>
-<div class="trust-banner"><img src="/assets/site-banner.png" alt="India’s Premium Video Collection Banner" loading="lazy" decoding="async" fetchpriority="low"></div>
+<section class="hero-slider" aria-label="Featured banners">
+  <div class="hero-slider-viewport">
+    <div class="hero-slider-track" id="heroSliderTrack">
+      <div class="hero-slide hero-slide-image"><img src="/assets/site-banner.png" alt="India’s Premium Video Collection Banner" loading="eager" decoding="async" fetchpriority="high"></div>
+      <div class="hero-slide hero-slide-ref">
+        <div class="hero-ref-orbit" aria-hidden="true">✦</div>
+        <div class="hero-slide-kicker">SHARE • EARN • REPEAT</div>
+        <div class="hero-slide-title">REFER &amp; <span>EARN</span></div>
+        <div class="hero-slide-copy">Invite friends to Video Collection</div>
+        <div class="hero-commission">20% <small>DIRECT COMMISSION</small></div>
+        <a class="hero-slide-cta" href="menu.html">EXPLORE REFER &amp; EARN <span>→</span></a>
+      </div>
+      <div class="hero-slide hero-slide-support">
+        <div class="hero-slide-kicker">WE’RE HERE FOR YOU</div>
+        <div class="hero-slide-title">24/7 <span>LIVE SUPPORT</span></div>
+        <div class="hero-slide-copy">Need help? Connect with our support team.</div>
+        <div class="hero-social-links">
+          <a href="https://t.me/Vipvideowala01" target="_blank" rel="noopener noreferrer" aria-label="Chat on Telegram">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.8 4.2 18.5 20c-.25 1.12-.91 1.4-1.84.87l-5.1-3.76-2.46 2.37c-.27.27-.5.5-1.02.5l.36-5.2 9.46-8.55c.41-.36-.09-.56-.64-.2L5.57 13.4.55 11.83c-1.09-.34-1.11-1.09.23-1.62L20.4 2.67c.9-.33 1.69.22 1.4 1.53Z"/></svg>
+            <span>Telegram</span>
+          </a>
+          <a href="https://www.instagram.com/roudyvillen/" target="_blank" rel="noopener noreferrer" aria-label="Message on Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.8" r="1.2" fill="currentColor"/></svg>
+            <span>Instagram</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-slider-dots" id="heroSliderDots" aria-label="Choose banner">
+    <button class="hero-dot active" type="button" aria-label="Show banner 1" aria-current="true"></button>
+    <button class="hero-dot" type="button" aria-label="Show banner 2"></button>
+    <button class="hero-dot" type="button" aria-label="Show banner 3"></button>
+  </div>
+</section>
 <main class="wrap">
 <section class="catalog-tools" aria-label="Find a collection">
   <label class="search-wrap"><span>⌕</span><input id="catalogSearch" type="search" placeholder="Search collections..." autocomplete="off" aria-label="Search collections"></label>
@@ -267,4 +332,9 @@ header p{border-color:#7754a0;background:#21172f;color:#e2ceff}
 .maha-offer-marquee{background:linear-gradient(90deg,#160f22,#39234f,#160f22);border-color:#9d78c5;color:#f0ddff}
 @media(prefers-reduced-motion:reduce){.card,.cover img,.btn{transition:none}}
 </style>
+
+<script>
+(()=>{const track=document.getElementById('heroSliderTrack');const dots=[...document.querySelectorAll('.hero-dot')];const viewport=document.querySelector('.hero-slider-viewport');if(!track||dots.length!==3||!viewport)return;let index=0,timer=null,startX=0;const show=(n)=>{index=(n+3)%3;track.style.transform='translateX(-'+(index*100)+'%)';dots.forEach((d,i)=>{d.classList.toggle('active',i===index);if(i===index)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current')})};const stop=()=>{if(timer){clearInterval(timer);timer=null}};const start=()=>{stop();if(!document.hidden&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(()=>show(index+1),3000)};dots.forEach((d,i)=>d.addEventListener('click',()=>{show(i);start()}));viewport.addEventListener('mouseenter',stop);viewport.addEventListener('mouseleave',start);viewport.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX;stop()},{passive:true});viewport.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)show(index+(dx<0?1:-1));start()},{passive:true});document.addEventListener('visibilitychange',start);show(0);start()})();
+</script>
+
 </body></html>
