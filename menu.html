@@ -179,9 +179,11 @@ if(view==='refer'){
  share.onclick=async()=>{const url=linkInput.value;if(navigator.share){try{await navigator.share({title:'Join Video Collection',text:'Use my referral link — I earn 20% on eligible approved purchases.',url});}catch(e){}}else{try{await navigator.clipboard.writeText(url);share.textContent='LINK COPIED ✓';}catch{linkInput.select();document.execCommand('copy');share.textContent='LINK COPIED ✓';}}};
  linkCard.append(share);
  const stats=document.createElement('div');stats.className='ref-stats';
+ const wallet=document.createElement('section');wallet.className='ref-link-card';wallet.style.marginTop='14px';
+ wallet.innerHTML='<strong>MY REWARDS WALLET</strong><p class="ref-message">Commission is credited after admin approves a referred customer payment.</p><div class="ref-stats" id="walletStats"></div><p class="small">Minimum withdrawal: ₹300. Enter your UPI ID and amount to request a payout. Admin will verify and pay manually.</p><div class="refurl" style="display:grid;grid-template-columns:1fr"><input id="withdrawAmount" type="number" min="300" step="1" placeholder="Withdrawal amount (₹)"><input id="withdrawUpi" type="text" maxlength="100" placeholder="Your UPI ID (example@upi)"><button id="requestWithdrawal" type="button">REQUEST WITHDRAWAL</button></div><p id="withdrawMessage" class="ref-message" aria-live="polite"></p><strong style="display:block;margin-top:14px">MY WITHDRAWAL HISTORY</strong><div id="myWithdrawals" class="small">Loading withdrawal history…</div>';
  const rules=document.createElement('div');rules.className='ref-rules';
  rules.innerHTML='<strong>Commission rules</strong><ul><li>Joining Refer & Earn is free. No purchase is required.</li><li>20% commission applies to eligible direct referrals.</li><li>Commission is counted only after the referred customer’s payment is approved by admin.</li><li>Rewards are verified and paid manually. They are not automatic payouts.</li></ul>';
- card.append(promo,ribbon,message,loginLink,ownCodeCard,linkCard,stats,rules);content.replaceChildren(card);
+ card.append(promo,ribbon,message,loginLink,ownCodeCard,linkCard,stats,wallet,rules);content.replaceChildren(card);
  const siteBase=location.origin+location.pathname.replace(/menu\.html$/,'index.html');
  let dashboardLoading=false;
  async function loadReferralDashboard(){
@@ -193,16 +195,26 @@ if(view==='refer'){
    if(authError)throw authError;
    if(!user){ownCodeCard.hidden=true;linkCard.hidden=true;stats.replaceChildren();message.textContent='Apna free referral code aur link paane ke liye pehle Google Login / Sign In karein. Kharidari karna zaroori nahi hai.';loginLink.style.display='block';return;}
    loginLink.style.display='none';
-   const {data,error}=await sb.rpc('get_my_referral_dashboard');
+   const {data,error}=await sb.rpc('get_my_referral_wallet');
    if(error)throw error;
    const row=Array.isArray(data)?data[0]:data;
    if(!row||!row.referral_code)throw new Error('Referral code abhi create nahi ho paaya. Dobara refresh karein.');
    ownCodeValue.value=row.referral_code;ownCodeCard.hidden=false;
    linkInput.value=siteBase+'?ref='+encodeURIComponent(row.referral_code);linkCard.hidden=false;
-   const values=[['TOTAL REFERRALS',row.total_referrals??0],['APPROVED REFERRALS',row.approved_referrals??0],['PENDING COMMISSION','₹'+(row.pending_reward??0)],['PAID COMMISSION','₹'+(row.paid_reward??0)]];
+   const values=[['TOTAL REFERRALS',row.total_referrals??0],['APPROVED REFERRALS',row.approved_referrals??0],['TOTAL REWARDS','₹'+(row.total_reward??0)],['AVAILABLE BALANCE','₹'+(row.available_balance??0)]];
    stats.replaceChildren();
    values.forEach(([title,value])=>{const box=document.createElement('div');box.className='ref-stat';const strong=document.createElement('strong');strong.textContent=String(value);const small=document.createElement('small');small.textContent=title;box.append(strong,small);stats.append(box);});
    message.textContent='Aapka personal referral code aur link ready hai. Abhi share karein!';
+   const walletStats=wallet.querySelector('#walletStats');
+   const walletValues=[['AVAILABLE TO WITHDRAW','₹'+(row.available_balance??0)],['WITHDRAWAL PENDING','₹'+(row.withdrawal_pending??0)],['TOTAL WITHDRAWN','₹'+(row.withdrawn_total??0)]];
+   walletStats.replaceChildren();
+   walletValues.forEach(([label,value])=>{const tile=document.createElement('div');tile.className='ref-stat';const b=document.createElement('strong');b.textContent=value;const small=document.createElement('small');small.textContent=label;tile.append(b,small);walletStats.append(tile);});
+   const history=wallet.querySelector('#myWithdrawals');
+   const {data:withdrawals,error:withdrawError}=await sb.rpc('get_my_referral_withdrawals');
+   if(withdrawError){history.textContent='Could not load withdrawal history.';}else if(!withdrawals?.length){history.textContent='No withdrawal requests yet.';}else{history.replaceChildren();withdrawals.forEach(w=>{const line=document.createElement('p');line.style.cssText='border-top:1px solid #514326;padding:8px 0;line-height:1.5';line.textContent='₹'+w.amount+' · '+w.status.toUpperCase()+' · '+new Date(w.created_at).toLocaleDateString('en-IN')+(w.payout_reference?' · Ref: '+w.payout_reference:'');history.append(line);});}
+   const requestButton=wallet.querySelector('#requestWithdrawal');
+   requestButton.onclick=async()=>{const amount=Number(wallet.querySelector('#withdrawAmount').value);const upi=wallet.querySelector('#withdrawUpi').value.trim();const note=wallet.querySelector('#withdrawMessage');if(!Number.isInteger(amount)||amount<300){note.textContent='Minimum withdrawal is ₹300.';return;}if(!/^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+$/.test(upi)){note.textContent='Please enter a valid UPI ID.';return;}requestButton.disabled=true;note.textContent='Submitting request…';try{const {error}=await sb.rpc('request_referral_withdrawal',{p_amount:amount,p_upi_id:upi});if(error)throw error;note.textContent='Withdrawal request submitted. Admin will review and pay manually.';wallet.querySelector('#withdrawAmount').value='';await loadReferralDashboard();}catch(e){note.textContent=e.message||'Could not submit request.';}finally{requestButton.disabled=false;}};
+
   }catch(e){message.textContent=e.message||'Referral dashboard load nahi hua. Please refresh karein.';}
   finally{dashboardLoading=false;}
  }
