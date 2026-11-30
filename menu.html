@@ -237,6 +237,20 @@ if(view==='refer'){
  inviteField.addEventListener('keydown',e=>{if(e.key==='Enter')applyInvitationCode();});
  const savedToken=localStorage.getItem('vc_payment_token');
  if(savedToken){field.value=savedToken;loadReferralDashboard();}
+ else{
+  (async()=>{
+   try{
+    const sb=await getSupabase();
+    const {data:{user}}=await sb.auth.getUser();
+    if(!user)return;
+    const {data:myOrders,error}=await sb.rpc('get_my_orders');
+    if(error)throw error;
+    const approved=(myOrders||[]).find(order=>String(order.status||'').toLowerCase()==='approved'&&order.order_code);
+    if(approved){field.value=approved.order_code;loadReferralDashboard();}
+    else message.textContent='Aapka referral code payment approve hone ke baad milega. Agar order pehle se approved hai, apna Order Code yahan enter karein.';
+   }catch(e){message.textContent='Referral code load nahi ho paaya. Apna approved Order Code enter karke try karein.';}
+  })();
+ }
 }
 if(view==='orders'){
  content.replaceChildren();actions.replaceChildren();
