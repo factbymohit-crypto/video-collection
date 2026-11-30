@@ -185,13 +185,14 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
     for(const row of data){
       const card=document.createElement("article");card.className="item";
       const details=document.createElement("div");details.className="meta";
-      details.innerHTML="<b>"+escapeHtml(row.member_email)+"</b><br>Amount: ₹"+escapeHtml(row.amount)+" · UPI: <b>"+escapeHtml(row.upi_id)+"</b><br>Status: <span class='status'>"+escapeHtml(row.status)+"</span>";
+      const payoutDetails=row.payout_method==="bank"?"Bank transfer<br>Account holder: <b>"+escapeHtml(row.account_holder_name||"")+"</b><br>Account number: <b>"+escapeHtml(row.account_number||"")+"</b><br>IFSC: <b>"+escapeHtml(row.ifsc_code||"")+"</b>":"UPI transfer<br>UPI ID: <b>"+escapeHtml(row.upi_id||"")+"</b>";
+      details.innerHTML="<b>"+escapeHtml(row.member_email)+"</b><br>Amount: ₹"+escapeHtml(row.amount)+"<br>"+payoutDetails+"<br>Status: <span class='status'>"+escapeHtml(row.status)+"</span>";
       card.append(details);
       if(row.status==="pending"){
         const input=document.createElement("input");input.placeholder="UPI transaction reference";input.maxLength=100;
         const actions=document.createElement("div");actions.className="actions";
         const paid=document.createElement("button");paid.textContent="Mark as paid";
-        paid.onclick=async()=>{if(!input.value.trim()){msg.textContent="Enter transaction reference first.";return;}if(!confirm("Confirm ₹"+row.amount+" was sent to "+row.upi_id+"?"))return;paid.disabled=true;const {error}=await client.rpc("admin_update_referral_withdrawal",{p_withdrawal_id:row.id,p_status:"paid",p_payout_reference:input.value.trim()});if(error){msg.textContent="Could not update: "+error.message;paid.disabled=false;return;}await loadReferralWithdrawals();};
+        paid.onclick=async()=>{if(!input.value.trim()){msg.textContent="Enter transaction reference first.";return;}if(!confirm("Confirm ₹"+row.amount+" was sent via "+(row.payout_method==="bank"?"bank account "+row.account_number+" (IFSC "+row.ifsc_code+")":"UPI "+row.upi_id)+"?"))return;paid.disabled=true;const {error}=await client.rpc("admin_update_referral_withdrawal",{p_withdrawal_id:row.id,p_status:"paid",p_payout_reference:input.value.trim()});if(error){msg.textContent="Could not update: "+error.message;paid.disabled=false;return;}await loadReferralWithdrawals();};
         const reject=document.createElement("button");reject.className="reject";reject.textContent="Reject";
         reject.onclick=async()=>{if(!confirm("Reject this withdrawal request? Reserved balance will be released."))return;reject.disabled=true;const {error}=await client.rpc("admin_update_referral_withdrawal",{p_withdrawal_id:row.id,p_status:"rejected",p_payout_reference:null});if(error){msg.textContent="Could not reject: "+error.message;reject.disabled=false;return;}await loadReferralWithdrawals();};
         actions.append(paid,reject);card.append(input,actions);
