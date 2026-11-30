@@ -100,12 +100,12 @@ if(view==='refer'){
  const codeField=document.createElement('input');codeField.id='refOrderCode';codeField.placeholder='Paste your Order Code';codeField.autocomplete='off';
  const loadButton=document.createElement('button');loadButton.className='ref-generate';loadButton.textContent='Generate My Referral Link';
  const message=document.createElement('div');message.className='ref-message';message.textContent='Your link is available after your own order has been approved.';
- const linkWrap=document.createElement('div');linkWrap.className='ref-link-card';linkWrap.hidden=true;
+ const linkWrap=document.createElement('div');linkWrap.className='ref-link-card';linkWrap.hidden=false;
  const linkTitle=document.createElement('strong');linkTitle.textContent='REFER LINK';
  const linkHelp=document.createElement('p');linkHelp.textContent='Copy this link and share it with friends.';
  const linkRow=document.createElement('div');linkRow.className='refurl';
  const linkInput=document.createElement('input');linkInput.readOnly=true;linkInput.setAttribute('aria-label','Your personal referral link');
- const copy=document.createElement('button');copy.type='button';copy.textContent='COPY LINK';
+ const copy=document.createElement('button');copy.type='button';copy.textContent='COPY LINK';copy.disabled=true;linkInput.placeholder='Your referral link will appear here after verification';
  copy.onclick=async()=>{try{await navigator.clipboard.writeText(linkInput.value);copy.textContent='COPIED ✓';}catch{linkInput.select();document.execCommand('copy');copy.textContent='COPIED ✓';}};
  linkRow.append(linkInput,copy);linkWrap.append(linkTitle,linkHelp,linkRow);
  const stats=document.createElement('div');stats.className='ref-stats';
@@ -116,7 +116,7 @@ if(view==='refer'){
  const savedToken=localStorage.getItem('vc_payment_token');if(savedToken)codeField.value=savedToken;
  loadButton.onclick=async()=>{
   const token=codeField.value.trim();if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token)){message.textContent='Please enter a valid Order Code.';return;}
-  loadButton.disabled=true;loadButton.textContent='PLEASE WAIT…';message.textContent='Checking your order approval…';stats.replaceChildren();linkWrap.hidden=true;
+  loadButton.disabled=true;loadButton.textContent='PLEASE WAIT…';message.textContent='Checking your order approval…';stats.replaceChildren();
   try{
    const supabase=await getSupabase();const {data,error}=await supabase.rpc('get_referral_dashboard',{p_order_token:token});
    if(error)throw error;const row=Array.isArray(data)?data[0]:data;if(!row)throw new Error('Referral details are not available. Please check your Order Code.');
