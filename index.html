@@ -102,6 +102,25 @@ header p{display:table;margin:10px auto 0;padding:6px 13px;border:1px solid #735
 .trend{background:linear-gradient(110deg,#7f1e2a,#b52b3b);box-shadow:0 5px 16px #0008,0 0 14px #c33a3a33}
 .contact-us-float .contact-us-icon{box-shadow:0 5px 18px #000b,0 0 18px #d9b45b33}
 @media(max-width:520px){header{padding-top:43px}.grid{gap:12px}.card{border-radius:15px}.info{padding:12px 8px}.filter-chip{padding:9px 13px}}
+
+/* Trending rail, smart filters and verified customer reviews */
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0 10px}
+.section-heading h2{margin:3px 0 0;color:#f1e7ff;font-size:21px}
+.section-kicker{font-size:9px;letter-spacing:1.5px;color:#c9a6ed;font-weight:800}
+.trending-view-all{border:1px solid #795a9d;background:#21172e;color:#e8d8ff;border-radius:20px;padding:8px 12px;font-size:11px;font-weight:800}
+.trending-rail{display:flex;gap:11px;overflow-x:auto;padding:2px 1px 12px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.trend-mini{flex:0 0 154px;overflow:hidden;border:1px solid #71518e;border-radius:13px;background:linear-gradient(145deg,#21172e,#100e18);scroll-snap-align:start}
+.trend-mini img{width:100%;height:104px;object-fit:cover;display:block}
+.trend-mini-info{padding:9px}.trend-mini-info strong{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f4eaff}.trend-mini-info small{display:block;color:#e8c97e;margin:5px 0 8px;font-weight:800}
+.trend-mini button{width:100%;padding:8px;border:0;border-radius:7px;background:linear-gradient(110deg,#f0d68b,#c59a50,#c69be9);font-weight:800;color:#17120a;font-size:11px}
+.customer-reviews{max-width:760px;margin:24px auto 16px;padding:15px;border:1px solid #654b83;border-radius:15px;background:linear-gradient(145deg,#21172e,#100e18);box-shadow:0 12px 28px #0006}
+.review-summary{margin:10px 0;color:#e9d7ff;font-size:13px}.review-list{display:grid;gap:9px}
+.review-card{padding:11px;border:1px solid #4c3a60;border-radius:10px;background:#15101e}
+.review-card-head{display:flex;justify-content:space-between;gap:8px;color:#f1e3ff;font-size:12px;font-weight:800}
+.review-stars{color:#f1ca70;letter-spacing:1px}.review-card p{margin:7px 0 0;color:#d0c5dc;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.review-form{margin-top:14px;padding-top:13px;border-top:1px solid #4d3a61}.review-form h3{margin:0 0 6px;color:#e9d4ff;font-size:17px}
+.review-form .field{border-color:#60477d;background:#0e0b14}
+@media(max-width:520px){.customer-reviews{margin:18px 12px;padding:12px}.section-heading h2{font-size:19px}.trend-mini{flex-basis:142px}}
 </style></head><body>
 
 <button class="site-menu-toggle" id="siteMenuToggle" aria-label="Open menu" aria-expanded="false">☰</button>
@@ -164,13 +183,31 @@ header p{display:table;margin:10px auto 0;padding:6px 13px;border:1px solid #735
 <main class="wrap">
 <section class="catalog-tools" aria-label="Find a collection">
   <label class="search-wrap"><span>⌕</span><input id="catalogSearch" type="search" placeholder="Search collections..." autocomplete="off" aria-label="Search collections"></label>
-  <div class="filter-row"><button class="filter-chip active" type="button" data-filter="all">All Collections</button><button class="filter-chip" type="button" data-filter="trending">🔥 Trending</button><button class="filter-chip" type="button" data-filter="budget">Under ₹200</button></div>
+  <div class="filter-row"><button class="filter-chip active" type="button" data-filter="all">All Collections</button><button class="filter-chip" type="button" data-filter="trending">🔥 Trending</button><button class="filter-chip" type="button" data-filter="budget">Under ₹200</button></div><div class="filter-row" style="margin-top:8px"><select id="catalogSort" class="field" style="margin:0;max-width:220px;padding:9px 11px" aria-label="Sort collections"><option value="default">Sort: Recommended</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option></select></div>
   <p class="catalog-result" id="catalogResult" aria-live="polite">Loading collections…</p>
+</section>
+<section class="trending-section" aria-label="Trending Now">
+  <div class="section-heading"><div><span class="section-kicker">MOST POPULAR</span><h2>Trending Now <span>🔥</span></h2></div><button type="button" class="trending-view-all" id="showTrending">View all →</button></div>
+  <div class="trending-rail" id="trendingRail"><p class="muted">Loading trending collections…</p></div>
 </section>
 <section class="grid" id="catalog"><article class="card"><div class="cover"><img src="assets/product-01.jpg" alt="Indian Desi" fetchpriority="high" decoding="async"></div><div class="info"><h2>Indian Desi</h2><div class="video-count">799 Videos</div><div class="price"><span class="card-discount">↓78%</span><del class="card-mrp">₹450</del><strong class="card-sale">₹101</strong></div><button class="btn" data-index="0">View &amp; Pay</button></div></article><article class="card"><div class="cover"><img src="assets/product-02.jpg" alt="School Girl" fetchpriority="high" decoding="async"></div><div class="info"><h2>School Girl</h2><div class="video-count">999 Videos</div><div class="price"><span class="card-discount">↓70%</span><del class="card-mrp">₹501</del><strong class="card-sale">₹149</strong></div><button class="btn" data-index="1">View &amp; Pay</button></div></article><article class="card"><div class="cover"><img src="assets/product-03.jpg" alt="All Insta Viral" loading="lazy" decoding="async"></div><div class="info"><h2>All Insta Viral</h2><div class="video-count">1,150 Videos</div><div class="price"><span class="card-discount">↓63%</span><del class="card-mrp">₹549</del><strong class="card-sale">₹201</strong></div><button class="btn" data-index="2">View &amp; Pay</button></div></article><article class="card"><div class="cover"><img src="assets/product-04.jpg" alt="Kids Premium" loading="lazy" decoding="async"></div><div class="info"><h2>Kids Premium</h2><div class="video-count">1,300 Videos</div><div class="price"><span class="card-discount">↓63%</span><del class="card-mrp">₹799</del><strong class="card-sale">₹299</strong></div><button class="btn" data-index="3">View &amp; Pay</button></div></article><article class="card"><div class="cover"><img src="assets/product-05.jpg" alt="Animal and Women Video" loading="lazy" decoding="async"></div><div class="info"><h2>Animal and Women Video</h2><div class="video-count">1,100 Videos</div><div class="price"><span class="card-discount">↓64%</span><del class="card-mrp">₹699</del><strong class="card-sale">₹249</strong></div><button class="btn" data-index="4">View &amp; Pay</button></div></article><article class="card"><div class="cover"><img src="assets/product-06.jpg" alt="Indian Desi Bhabhi" loading="lazy" decoding="async"></div><div class="info"><h2>Indian Desi Bhabhi</h2><div class="video-count">1,400 Videos</div><div class="price"><span class="card-discount">↓75%</span><del class="card-mrp">₹799</del><strong class="card-sale">₹199</strong></div><button class="btn" data-index="5">View &amp; Pay</button></div></article><article class="card"><div class="cover"><img src="assets/product-07.jpg" alt="Indian Actress Viral" loading="lazy" decoding="async"></div><div class="info"><h2>Indian Actress Viral</h2><div class="video-count">1,300 Videos</div><div class="price"><span class="card-discount">↓73%</span><del class="card-mrp">₹1,299</del><strong class="card-sale">₹349</strong></div><button class="btn" data-index="6">View &amp; Pay</button></div></article><article class="card"><div class="cover"><img src="assets/product-08.jpg" alt="Full HD Premium" loading="lazy" decoding="async"></div><div class="info"><h2>Full HD Premium</h2><div class="video-count">1,700 Videos</div><div class="price"><span class="card-discount">↓71%</span><del class="card-mrp">₹1,699</del><strong class="card-sale">₹499</strong></div><button class="btn" data-index="7">View &amp; Pay</button></div></article></section><a class="adminLink" href="admin.html">Admin</a>
 </main>
 <div class="modal" id="payModal"><div class="dialog"><button class="close" onclick="closePay()">×</button><h2 id="payTitle">Payment</h2><div class="muted">Pay the exact amount shown below using any UPI app.</div><div class="deal-line" id="dealLine" aria-label="Discounted offer price"><span class="deal-percent" id="dealPercent"></span><del class="deal-old" id="dealOld"></del><strong class="deal-now" id="payAmount"></strong></div><img class="qr" src="/assets/payment-qr.png" alt="UPI payment QR"><div class="upi">nehadukan@ptyes</div><div class="muted" style="text-align:center">Account name: Pappu Singh</div><a class="btn" id="upiPay" style="display:block;text-align:center;text-decoration:none;margin-top:14px" href="#">Pay with UPI app</a><p class="muted">After completing the payment, tap “I Have Paid” and upload your payment screenshot. Your access will be shared only after manual verification.</p><button class="btn secondary" onclick="showUpload()">I Have Paid</button>
 <div id="uploadArea" class="hidden"><input id="customerName" class="field" placeholder="Your name (optional)" maxlength="80"><label class="muted">Upload payment screenshot (JPG, PNG or WEBP)</label><input id="proof" class="field" type="file" accept="image/jpeg,image/png,image/webp"><button class="btn" id="submitBtn" onclick="submitPayment()">Submit for verification</button></div><div id="payMsg" class="status hidden"></div></div></div>
+<section class="customer-reviews" id="customerReviews">
+  <div class="section-heading"><div><span class="section-kicker">REAL CUSTOMER FEEDBACK</span><h2>Customer Reviews <span>⭐</span></h2></div></div>
+  <div class="review-summary" id="reviewSummary">Loading verified reviews…</div>
+  <div class="review-list" id="reviewList"></div>
+  <div class="review-form">
+    <h3>Share your experience</h3>
+    <p class="muted">Only customers with an approved order can submit one review. Your Order Code verifies your purchase.</p>
+    <input id="reviewOrderCode" class="field" placeholder="Enter your approved Order Code" autocomplete="off">
+    <select id="reviewRating" class="field" aria-label="Choose rating"><option value="5">★★★★★ — Excellent</option><option value="4">★★★★☆ — Very good</option><option value="3">★★★☆☆ — Good</option><option value="2">★★☆☆☆ — Fair</option><option value="1">★☆☆☆☆ — Poor</option></select>
+    <textarea id="reviewText" class="field" rows="3" maxlength="500" placeholder="Write your review (5–500 characters)"></textarea>
+    <button class="btn secondary" id="submitReview" type="button">Submit verified review</button>
+    <p class="muted" id="reviewMessage" aria-live="polite"></p>
+  </div>
+</section>
 <section class="order-code-box" style="max-width:520px;margin:8px auto 14px;padding:12px;border:1px solid #8a6b35;border-radius:14px;background:#17130d"><h3 style="margin:0 0 8px;color:#e6c477">Already placed an order?</h3><p class="muted" style="margin:0 0 10px">Enter your Order Code to check approval on this phone.</p><input id="orderCodeInput" class="field" placeholder="Paste your Order Code" autocomplete="off"><button class="btn secondary" style="margin-top:9px;width:100%" onclick="lookupOrderCode()">Check my order</button></section>
 <div class="modal" id="statusModal"><div class="dialog"><button class="close" onclick="document.getElementById('statusModal').classList.remove('show')">×</button><h2>Payment status</h2><div id="statusMsg" class="status">Checking your request…</div></div></div>
 <div class="modal" id="adminModal"><div class="dialog" style="width:min(100%,760px)"><button class="close" onclick="location.href=location.pathname">×</button><h2>Admin Dashboard</h2><div id="adminLogin"><input class="field" id="adminEmail" type="email" placeholder="Admin email"><input class="field" id="adminPassword" type="password" placeholder="Password"><button class="btn" onclick="adminSignIn()">Login</button></div><div id="adminArea" class="hidden"><button class="btn secondary" onclick="adminSignOut()">Logout</button><div id="requests" class="muted" style="margin-top:14px">Loading requests…</div></div><div id="adminMsg" class="status hidden"></div></div></div>
@@ -208,10 +245,18 @@ async function loadCatalog(){const host=$('catalog');const {data,error}=await su
 let catalogFilter='all';
 function applyCatalogFilters(){
  const term=$('catalogSearch').value.trim().toLowerCase();
+ const sort=$('catalogSort')?.value||'default';
+ const host=$('catalog');
+ const cards=[...host.querySelectorAll('.card')];
+ const ordered=cats.map((item,index)=>({item,index}));
+ if(sort==='low')ordered.sort((a,b)=>a.item.price-b.item.price);
+ if(sort==='high')ordered.sort((a,b)=>b.item.price-a.item.price);
+ if(sort!=='default')ordered.forEach(x=>host.append(cards[x.index]));
  let visible=0;
  document.querySelectorAll('#catalog .card').forEach((card,index)=>{
    const item=cats[index];if(!item)return;
-   const matchesText=item.name.toLowerCase().includes(term);
+   const haystack=(item.name+' '+(item.category||'')).toLowerCase();
+   const matchesText=haystack.includes(term);
    const matchesFilter=catalogFilter==='all'||(catalogFilter==='trending'&&item.trending)||(catalogFilter==='budget'&&item.price<200);
    const show=matchesText&&matchesFilter;card.hidden=!show;if(show)visible++;
  });
@@ -221,12 +266,40 @@ function applyCatalogFilters(){
 function updateCollectionStats(){
  if($('collectionCount'))$('collectionCount').textContent=cats.length;
  if($('videoTotal'))$('videoTotal').textContent=cats.reduce((sum,item)=>sum+Number(item.videos||0),0).toLocaleString('en-IN')+'+';
+ renderTrending();
  applyCatalogFilters();
 }
+function renderTrending(){
+ const rail=$('trendingRail');if(!rail)return;
+ const popular=cats.filter(x=>x.trending).slice(0,8);
+ rail.innerHTML=popular.length?popular.map(x=>{const i=cats.indexOf(x);return '<article class="trend-mini">'+(x.img?'<img src="'+esc(x.img)+'" alt="'+esc(x.name)+'" loading="lazy" decoding="async">':'')+'<div class="trend-mini-info"><strong>'+esc(x.name)+'</strong><small>₹'+x.price.toLocaleString('en-IN')+'</small><button type="button" data-trend-index="'+i+'">View &amp; Pay</button></div></article>'}).join(''):'<p class="muted">No trending collections right now.</p>';
+}
+$('trendingRail').addEventListener('click',e=>{const b=e.target.closest('[data-trend-index]');if(b)openPay(Number(b.dataset.trendIndex))});
+$('showTrending').addEventListener('click',()=>{catalogFilter='trending';applyCatalogFilters();$('catalog').scrollIntoView({behavior:'smooth',block:'start'})});
 $('catalogSearch').addEventListener('input',applyCatalogFilters);
+$('catalogSort').addEventListener('change',applyCatalogFilters);
 document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{catalogFilter=b.dataset.filter;applyCatalogFilters()}));
 loadCatalog();
 $('catalog').addEventListener('click',event=>{const button=event.target.closest('button[data-index]');if(button)openPay(Number(button.dataset.index))});
+
+async function loadCustomerReviews(){
+ const {data,error}=await supabase.from('customer_reviews').select('customer_name,rating,review_text,created_at').eq('is_visible',true).order('created_at',{ascending:false}).limit(12);
+ if(error){$('reviewSummary').textContent='Customer reviews are temporarily unavailable.';return;}
+ const rows=data||[];
+ const avg=rows.length?rows.reduce((s,r)=>s+Number(r.rating),0)/rows.length:0;
+ $('reviewSummary').textContent=rows.length?('⭐ '+avg.toFixed(1)+' / 5 · '+rows.length+' verified review(s)'):'No customer reviews yet. Be the first verified buyer to share feedback.';
+ $('reviewList').innerHTML=rows.map(r=>'<article class="review-card"><div class="review-card-head"><span>'+esc(r.customer_name||'Verified customer')+' <small style="color:#9bd6b0">✓ Verified</small></span><span class="review-stars">'+('★'.repeat(Number(r.rating)))+('☆'.repeat(5-Number(r.rating)))+'</span></div><p>'+esc(r.review_text)+'</p></article>').join('');
+}
+$('submitReview').addEventListener('click',async()=>{
+ const code=$('reviewOrderCode').value.trim(),rating=Number($('reviewRating').value),review=$('reviewText').value.trim(),btn=$('submitReview'),msg=$('reviewMessage');
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(code)){msg.textContent='Please enter a valid Order Code.';return;}
+ if(review.length<5){msg.textContent='Please write at least 5 characters.';return;}
+ btn.disabled=true;btn.textContent='Submitting…';msg.textContent='';
+ try{const {error}=await supabase.rpc('submit_customer_review',{p_order_code:code,p_rating:rating,p_review_text:review});if(error)throw error;msg.textContent='Thank you! Your verified review has been submitted.';$('reviewOrderCode').value='';$('reviewText').value='';await loadCustomerReviews();}
+ catch(e){msg.textContent=e.message||'Could not submit review. Please try again.';}
+ finally{btn.disabled=false;btn.textContent='Submit verified review';}
+});
+loadCustomerReviews();
 function openPay(i){selected=cats[i];$('payTitle').textContent=selected.name;const discount=Math.round((selected.mrp-selected.price)/selected.mrp*100);$('dealPercent').textContent='↓'+discount+'%';$('dealOld').textContent='₹'+selected.mrp;$('payAmount').textContent='₹'+selected.price;$('upiPay').href=`upi://pay?pa=nehadukan@ptyes&pn=Pappu%20Singh&am=${selected.price}&cu=INR`;$('uploadArea').classList.add('hidden');$('payMsg').classList.add('hidden');$('proof').value='';$('payModal').classList.add('show')}
 window.closePay=()=> $('payModal').classList.remove('show');
 window.showUpload=()=> $('uploadArea').classList.remove('hidden');
