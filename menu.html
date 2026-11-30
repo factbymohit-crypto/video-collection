@@ -97,6 +97,7 @@ document.getElementById('intro').textContent=data.i;
 const content=document.getElementById('content');
 function panel(title,body){const el=document.createElement('article');el.className='panel';const h=document.createElement('h2');h.textContent=title;const p=document.createElement('p');p.textContent=body;el.append(h,p);content.append(el)}
 data.blocks.forEach(([title,body])=>panel(title,body));
+const actions=document.getElementById('actions');
 if(view==='rewards'){
  content.replaceChildren();actions.replaceChildren();
  const card=document.createElement('section');card.style.cssText='position:relative;overflow:hidden;border:1px solid rgba(226,205,255,.25);border-radius:28px;padding:18px;background:radial-gradient(ellipse at 12% 0%,rgba(104,84,190,.42),transparent 38%),radial-gradient(ellipse at 100% 95%,rgba(38,190,180,.2),transparent 42%),linear-gradient(145deg,rgba(35,30,58,.96),rgba(12,17,31,.96) 58%,rgba(25,20,43,.98));box-shadow:0 24px 55px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.2);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)'
@@ -141,7 +142,6 @@ if(view==='rewards'){
   }catch(e){balance.textContent='—';status.textContent=e.message||'Wallet load nahi ho paaya. Thodi der baad refresh karein.';history.textContent='Please refresh this page to try again.';}
  })();
 }
-const actions=document.getElementById('actions');
 function action(label,href,secondary=false){const a=document.createElement('a');a.className='btn'+(secondary?' secondary':'');a.textContent=label;a.href=href;actions.append(a)}
 action('Explore collections','index.html');
 
