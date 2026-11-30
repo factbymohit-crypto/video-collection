@@ -61,6 +61,7 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
     </div>
     <div class="panel"><h2>Business Overview</h2><p class="small">Read-only snapshot from your existing orders and activity records. No payment settings are changed here.</p><div class="overview-grid"><div class="overview-tile"><strong id="overviewRequests">—</strong><span>Requests in latest 100</span></div><div class="overview-tile"><strong id="overviewPending">—</strong><span>Pending review</span></div><div class="overview-tile"><strong id="overviewApproved">—</strong><span>Approved</span></div><div class="overview-tile"><strong id="overviewToday">—</strong><span>Visitor sessions today</span></div></div><p class="overview-note">Figures refresh when the dashboard loads or you refresh activity/requests. Approved count is not a payout statement.</p></div>
     <div class="panel"><h2>Live website activity</h2><p class="small">Recent page visits and key actions. Visitor identity is not collected; sessions use a random browser ID.</p><p id="onlineCount" class="status">Connecting to live visitor count…</p><div class="actions"><button id="activityRefresh" type="button" class="secondary">Refresh activity</button></div><p id="activitySummary" class="small">Loading activity…</p><div id="activityFeed"></div></div>
+    <div class="panel" id="referralRewardsPanel"><h2>Refer &amp; Earn — Reward Payouts</h2><p class="small">Rewards are created only after a referred order is approved. Verify the referral and send the 20% payout manually from your UPI app; then enter its transaction reference below.</p><div class="actions"><button id="refreshReferralRewards" type="button" class="secondary">Refresh referral rewards</button></div><p id="referralAdminMsg" class="small" aria-live="polite">Loading referral rewards…</p><div id="referralRewardsList"></div></div>
     <div class="panel"><h2>Pending requests</h2><div id="pending"></div></div>
     <div class="panel"><h2>Reviewed requests</h2><div id="reviewed"></div></div>
   </section>
@@ -78,7 +79,7 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
     const {data:{session}} = await client.auth.getSession();
     $("login").classList.toggle("hidden", !!session);
     $("dashboard").classList.toggle("hidden", !session);
-    if (session) { await loadRequests(); await loadProducts(); await loadActivity(); startActivityRealtime(); }
+    if (session) { await loadRequests(); await loadProducts(); await loadActivity(); await loadReferralRewards(); startActivityRealtime(); }
   }
   async function signIn() {
     say("loginMsg","Signing in…");
@@ -87,6 +88,34 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
     say("loginMsg","");
     await showSession();
   }
+  async function loadReferralRewards(){
+    const host=$("referralRewardsList"),msg=$("referralAdminMsg");
+    msg.textContent="Loading referral rewards…";host.innerHTML="";
+    const {data,error}=await client.rpc("admin_list_referrals");
+    if(error){msg.textContent="Could not load referral rewards: "+error.message;return;}
+    if(!data||!data.length){msg.textContent="No referral rewards yet. A reward appears after a referred order is approved.";return;}
+    const pending=data.filter(x=>x.reward_status==="pending");
+    msg.textContent=data.length+" reward(s) · "+pending.length+" awaiting payout review";
+    for(const row of data){
+      const card=document.createElement("article");card.className="item";
+      const details=document.createElement("div");details.className="meta";
+      const safe=s=>escapeHtml(s||"—");
+      details.innerHTML="<b>"+safe(row.referrer_name)+"</b> referred "+safe(row.buyer_name)+"<br>"+safe(row.category)+" · Order ₹"+safe(row.order_amount)+" · Commission ₹"+safe(row.commission_amount)+"<br>Status: <span class='status'>"+safe(row.reward_status)+"</span>";
+      card.append(details);
+      if(row.reward_status==="pending"){
+        const input=document.createElement("input");input.placeholder="UPI transaction reference";input.maxLength=100;input.className="field";
+        const actions=document.createElement("div");actions.className="actions";
+        const paid=document.createElement("button");paid.textContent="Mark as paid";
+        paid.onclick=async()=>{if(!input.value.trim()){msg.textContent="Enter the UPI transaction reference first.";return;}if(!confirm("Confirm you have sent ₹"+row.commission_amount+" to the referrer?"))return;paid.disabled=true;const {error}=await client.rpc("admin_update_referral_reward",{p_reward_id:row.reward_id,p_status:"paid",p_payout_reference:input.value.trim()});if(error){msg.textContent="Could not mark paid: "+error.message;paid.disabled=false;return;}await loadReferralRewards();};
+        const reject=document.createElement("button");reject.className="reject";reject.textContent="Reject reward";
+        reject.onclick=async()=>{if(!confirm("Reject this referral reward after checking it?"))return;reject.disabled=true;const {error}=await client.rpc("admin_update_referral_reward",{p_reward_id:row.reward_id,p_status:"rejected",p_payout_reference:null});if(error){msg.textContent="Could not reject reward: "+error.message;reject.disabled=false;return;}await loadReferralRewards();};
+        actions.append(paid,reject);card.append(input,actions);
+      }else if(row.payout_reference){const ref=document.createElement("p");ref.className="small";ref.textContent="Payout reference: "+row.payout_reference;card.append(ref);}
+      host.append(card);
+    }
+  }
+  $("refreshReferralRewards").addEventListener("click",loadReferralRewards);
+
   async function loadRequests() {
     say("msg","Loading requests…");
     const {data,error} = await client.from("payment_requests").select("id,customer_name,category,amount,screenshot_path,status,created_at").order("created_at",{ascending:false}).limit(100);
