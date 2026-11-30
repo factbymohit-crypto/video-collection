@@ -108,8 +108,9 @@ if(view==='profile'){
  const controls=document.createElement('div');controls.style.cssText='display:grid;gap:10px;margin-top:14px';
  const google=document.createElement('button');google.className='btn';google.type='button';google.textContent='Continue with Google';
  google.onclick=async()=>{google.disabled=true;google.textContent='Connecting…';const sb=await getSupabase();const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname+'?view=profile'}});if(error){status.textContent=error.message;google.disabled=false;google.textContent='Continue with Google';}};
- const facebook=document.createElement('button');facebook.className='btn secondary';facebook.type='button';facebook.textContent='Facebook login — setup pending';facebook.disabled=true;
- const note=document.createElement('p');note.className='small';note.textContent='Facebook login will appear after its Meta app credentials are configured. Google login is ready to test.';
+ const facebook=document.createElement('button');facebook.className='btn secondary';facebook.type='button';facebook.textContent='Continue with Facebook';
+ facebook.onclick=async()=>{facebook.disabled=true;facebook.textContent='Connecting…';try{const {error}=await sb.auth.signInWithOAuth({provider:'facebook',options:{redirectTo:location.origin+location.pathname+'?view=profile'}});if(error)throw error;status.textContent='Opening Facebook sign-in…';}catch(e){status.textContent=e.message||'Facebook sign-in is not configured yet. Please try again later.';facebook.disabled=false;facebook.textContent='Continue with Facebook';}};
+ const note=document.createElement('p');note.className='small';note.textContent='Google and Facebook sign-in are available when the matching provider is enabled in account settings.';
  controls.append(google,facebook,note);
  const account=document.createElement('div');account.style.marginTop='14px';
  card.append(heading,intro,status,controls,account);content.append(card);
