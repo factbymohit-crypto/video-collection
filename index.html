@@ -42,6 +42,11 @@
 @media(prefers-reduced-motion:reduce){.hero-slider-track,.hero-dot{transition:none}}
 
 /* Slide-out navigation drawer */
+.site-account-toggle{position:fixed;top:36px;right:12px;z-index:100002;width:30px;height:30px;border:1px solid #8b6c35;border-radius:50%;background:#17130c;color:#f4d68b;font-size:17px;line-height:1;box-shadow:0 4px 14px #0008;cursor:pointer}
+.site-account-pop{position:fixed;top:73px;right:12px;z-index:100005;display:none;min-width:155px;padding:7px;border:1px solid #8b6c35;border-radius:12px;background:#17130c;box-shadow:0 10px 28px #000b}
+.site-account-pop.open{display:grid;gap:4px}
+.site-account-pop a{display:block;padding:10px 12px;border-radius:8px;color:#f7f3e9;text-decoration:none;font-size:13px;font-weight:700}
+.site-account-pop a:hover{background:#302514}
 .site-menu-toggle{position:fixed;top:36px;left:12px;z-index:100002;width:26px;height:26px;border:1px solid #8b6c35;border-radius:7px;background:#17130c;color:#f4d68b;font-size:15px;line-height:1;box-shadow:0 4px 14px #0008;cursor:pointer}
 .site-menu-backdrop{position:fixed;inset:0;z-index:100003;background:#000b;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
 .site-menu-backdrop.open{opacity:1;visibility:visible}
@@ -118,6 +123,10 @@ header p{display:table;margin:10px auto 0;padding:6px 13px;border:1px solid #735
 .feedback-section{margin:26px 0 20px;padding:18px 0 8px}.feedback-heading{text-align:center;margin:0 0 16px}.feedback-heading>span{font-size:10px;letter-spacing:2px;font-weight:800;color:#c9a7f2}.feedback-heading h2{font-size:23px;margin:6px 0;color:#f3e5ff}.feedback-heading p{font-size:11px;color:#aaa0b8;margin:0}.feedback-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.feedback-card{min-width:0;padding:13px;border:1px solid #59446f;border-radius:15px;background:linear-gradient(145deg,#21182e,#110e19);box-shadow:0 8px 20px #0006}.feedback-top{display:flex;align-items:center;gap:9px}.feedback-avatar{width:35px;height:35px;flex:0 0 35px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#ead5ff,#8b63b8);color:#20142d;font-weight:900;font-size:12px}.feedback-top strong{display:block;font-size:12px;color:#f2e9ff}.feedback-top small{display:block;font-size:9px;color:#a99bb9;margin-top:2px}.feedback-rating{margin-left:auto;color:#e9ce8c;font-size:11px;font-weight:800}.feedback-stars{margin:11px 0 6px;color:#f4c95d;letter-spacing:2px;font-size:14px}.feedback-card p{margin:0;color:#d0c7d9;font-size:11px;line-height:1.55}@media(max-width:360px){.feedback-grid{grid-template-columns:1fr}}.write-review{max-width:980px;margin:14px auto 24px;padding:0 16px}.write-review-toggle{display:block;margin:0 auto;padding:10px 18px;border:1px solid #8062a6;border-radius:24px;background:linear-gradient(110deg,#f5dfa5,#c9a0fa);color:#171020;font-size:12px;font-weight:900;cursor:pointer}.review-form{margin:12px auto 0;padding:16px;max-width:560px;border:1px solid #60477d;border-radius:15px;background:linear-gradient(145deg,#21172e,#100e16)}.review-form[hidden]{display:none}.review-form h3{margin:0 0 5px;color:#ead8ff}.review-form>p{margin:0 0 12px;color:#bfb2ce;font-size:12px;line-height:1.5}.review-form .field{box-sizing:border-box}.review-form-message{font-size:12px;color:#e8d39a;margin:10px 0 0}.review-empty{grid-column:1/-1;text-align:center;color:#bdb0ce;font-size:12px;padding:14px}.feedback-grid{min-height:0}</style></head><body>
 
 <button class="site-menu-toggle" id="siteMenuToggle" aria-label="Open menu" aria-expanded="false">☰</button>
+<button class="site-account-toggle" id="siteAccountToggle" aria-label="Account menu" aria-expanded="false">👤</button>
+<nav class="site-account-pop" id="siteAccountPop" aria-label="Account menu">
+<a href="index.html">Home</a><a href="menu.html?view=profile&mode=signin">Sign In</a><a href="menu.html?view=profile&mode=signup">Sign Up</a>
+</nav>
 <div class="site-menu-backdrop" id="siteMenuBackdrop"></div>
 <nav class="site-menu-drawer" id="siteMenuDrawer" aria-label="Main menu" aria-hidden="true">
   <div class="site-menu-head"><strong>VIDEO COLLECTION</strong><button class="site-menu-close" id="siteMenuClose" aria-label="Close menu">×</button></div>
@@ -222,6 +231,9 @@ let cats=[
 let selected=null;
 const $=id=>document.getElementById(id);
 const menuToggle=$('siteMenuToggle'),menuDrawer=$('siteMenuDrawer'),menuBackdrop=$('siteMenuBackdrop');
+const accountToggle=$('siteAccountToggle'),accountPop=$('siteAccountPop');
+accountToggle.addEventListener('click',()=>{const open=accountPop.classList.toggle('open');accountToggle.setAttribute('aria-expanded',String(open));});
+document.addEventListener('click',e=>{if(!accountPop.contains(e.target)&&e.target!==accountToggle){accountPop.classList.remove('open');accountToggle.setAttribute('aria-expanded','false');}});
 function setMenu(open){menuDrawer.classList.toggle('open',open);menuBackdrop.classList.toggle('open',open);menuDrawer.setAttribute('aria-hidden',String(!open));menuToggle.setAttribute('aria-expanded',String(open));}
 menuToggle.addEventListener('click',()=>setMenu(true));
 $('siteMenuClose').addEventListener('click',()=>setMenu(false));
