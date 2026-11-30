@@ -77,7 +77,7 @@ async function getSupabase(){if(!supabasePromise)supabasePromise=import('https:/
 const views={
  orders:{k:'Order tracking desk',h:'My Orders',i:'Your order journey, from payment submission to final access. Check the latest review result for the request saved on this device.',blocks:[['Track your latest request','This section checks the payment request linked to this browser. Keep using the same phone and browser you used when submitting your payment screenshot so the saved order token remains available.'],['Understand your order timeline','REQUEST SUBMITTED — your details and screenshot have reached the website. UNDER REVIEW — the operator is checking the transaction. APPROVED — your access instructions are ready. REJECTED — the submitted details could not be verified; contact support before making another payment.'],['A quick note before retrying','A pending request does not need to be submitted again. Wait for the review to finish, then refresh this page to see the latest status. If you changed your phone or browser, support can help you locate the request using your transaction reference.']]},
  trending:{k:'Editor’s selection',h:'Trending Collections',i:'A live look at the collections currently highlighted by the catalogue team. This list is based on the active trending selection, not a made-up popularity ranking.',blocks:[['What makes a collection appear here?','A collection appears when it is active in the catalogue and has been marked as trending. The list can change whenever the catalogue is updated, so check back for new highlights.'],['Choose the right collection','Open a collection on the home page to review its title, listed video count, and current price. Read the details carefully before continuing to the payment screen.'],['Browse beyond the highlights','Trending is only a featured selection. Other active collections may still be available in the complete catalogue.']]},
- refer:{k:'Earn with every referral',h:'Refer & Earn 20%',i:'Share your personal referral link. Earn 20% of eligible referred purchases after the order is approved. Payouts are reviewed manually.',blocks:[['How it works','1. Enter the Order Code from your approved purchase to unlock your personal link. 2. Share the link with a friend. 3. Their order is linked to your referral code. 4. When their payment is approved, a 20% reward is added to your referral dashboard.'],['Reward and payout rules','Only one referral can be attached to each new order. Self-referrals are not allowed. Rewards appear after manual payment approval. The admin verifies and sends payouts separately; a reward is not paid automatically.'],['Keep your Order Code private','Your Order Code gives access to order status and referral information. Do not share it with anyone. Share only the generated referral link.']]},
+ refer:{k:'Earn with every referral',h:'Refer & Earn 20%',i:'Sign in with Google or your account to get your own referral code and link instantly. No purchase is required to join.',blocks:[['How it works','1. Sign in or create your free account. 2. Your unique 8-digit referral code and link are created automatically. 3. Share your link with friends. 4. When their payment is approved by the admin, your 20% commission is added to your dashboard.'],['Reward and payout rules','No purchase is required to become a referrer. Only one referral can be attached to each new order. Self-referrals are not allowed. Commission is counted after admin approval. Payouts are verified and sent manually.'],['Keep your account secure','Your referral code and link are safe to share. Never share your password, OTP, or payment details.']]},
  support:{k:'Customer care',h:'Live Support',i:'For order verification questions, payment screenshot issues, or access concerns, use the support profile linked below.',blocks:[['For a faster resolution','Please include the collection name, amount paid, approximate payment date and time, and UPI transaction reference. If your order is pending, mention that rather than submitting another request.'],['What support can help with','Support can guide you on locating an order, understanding a review status, or resolving an access issue after approval. Keep your payment app confirmation available in case the transaction needs to be checked.'],['Protect your account','Never send an OTP, UPI PIN, card PIN, banking password, or screen-sharing access. Genuine order support does not need these secrets. Response times may vary.']]},
  discount:{k:'Price desk',h:'Discounts & Offers',i:'Compare the current catalogue prices in one place. The product catalogue is the source of current listed prices; always confirm the amount again before paying.',blocks:[['How to read the prices','The current price is the amount shown for the collection. An original or crossed-out price, when displayed, is a reference price and does not replace the amount shown on the payment screen.'],['Before you claim an offer','Open the collection and confirm its title and price. On the payment screen, check that the amount and payee details match the website before approving the payment in your UPI app.'],['Offer availability','Promotional prices and featured deals may change or end. If a price shown on the catalogue differs from the payment screen, stop and contact support instead of guessing which amount to send.']]},
  howto:{k:'Ordering guide',h:'How to Order',i:'Follow these four stages to submit a payment request correctly and receive access after the operator verifies it.',blocks:[['STEP 1 · Select your collection','Visit the home catalogue. Open the collection you want and review its title, video count, and price. Continue only when you are sure it is the correct item.'],['STEP 2 · Verify and pay','Use the QR code or UPI option shown on the payment screen. Before confirming in your UPI app, verify the payee name and exact amount. Never enter your UPI PIN on this website.'],['STEP 3 · Send payment proof','Return to the website after payment. Choose “I Have Paid”, upload a readable screenshot of the successful transaction, and submit the payment request once. Keep your UPI transaction reference for your records.'],['STEP 4 · Wait for manual approval','The operator checks the payment request. A screenshot submission is not the same as approval. Once the request is approved, open My Orders to view the access action. If it remains pending, please wait rather than sending repeated requests.']]},
@@ -150,29 +150,14 @@ if(view==='support'){
 if(view==='refer'){
  document.getElementById('kicker').textContent='Share • Refer • Earn';
  document.getElementById('heading').textContent='Earn 20% Direct Commission';
- document.getElementById('intro').textContent='Your own referral link, referral activity and commission summary — all in one place.';
+ document.getElementById('intro').textContent='Get your own referral code and link instantly after free sign-in. No purchase needed.';
  document.querySelector('.hero').classList.add('ref-hero');
  const card=document.createElement('article');card.className='ref-dashboard';
  const promo=document.createElement('div');promo.className='ref-promo';
- promo.innerHTML='<div class="ref-promo-copy"><span>YOUR PERSONAL REFERRAL</span><strong>Give a link.<br><em>Get 20%.</em></strong><small>Earn direct commission on eligible purchases after approval.</small></div><div class="ref-promo-art"><div class="ref-person">👩🏻‍💻</div><div class="ref-phone-art"><b>Refer & Earn</b><div class="ref-phone-banner">20%<small>DIRECT COMMISSION</small></div><p>Your personal referral link</p><div class="ref-phone-code">UNIQUE LINK ↗</div><div class="ref-phone-share">SHARE LINK</div></div><div class="ref-person">👨🏽‍💻</div></div>';
+ promo.innerHTML='<div class="ref-promo-copy"><span>YOUR PERSONAL REFERRAL</span><strong>Give a link.<br><em>Get 20%.</em></strong><small>Join free. Earn direct commission on eligible purchases after approval.</small></div><div class="ref-promo-art"><div class="ref-person">👩🏻‍💻</div><div class="ref-phone-art"><b>Refer & Earn</b><div class="ref-phone-banner">20%<small>DIRECT COMMISSION</small></div><p>Your personal referral link</p><div class="ref-phone-code">UNIQUE LINK ↗</div><div class="ref-phone-share">SHARE LINK</div></div><div class="ref-person">👨🏽‍💻</div></div>';
  const ribbon=document.createElement('div');ribbon.className='ref-ribbon';ribbon.textContent='✦ YOUR PERSONAL REFERRAL DASHBOARD ✦';
  const loginLink=document.createElement('a');loginLink.className='btn';loginLink.href='menu.html?view=profile&mode=signin';loginLink.textContent='SIGN IN / GOOGLE LOGIN';loginLink.style.cssText='display:none;width:100%;margin-top:12px;text-align:center';
- const unlock=document.createElement('div');unlock.className='ref-unlock';
- const label=document.createElement('label');label.textContent='Your Referral Dashboard';
- const help=document.createElement('p');help.textContent='Your unique 8-digit referral code and personal referral link will appear here automatically after your purchase is approved.';
- const field=document.createElement('input');field.id='refOrderCode';field.placeholder='Paste your Order Code';field.autocomplete='off';
- const load=document.createElement('button');load.type='button';load.className='ref-generate';load.textContent='LOAD MY REFERRAL DASHBOARD';
- const message=document.createElement('div');message.className='ref-message';message.setAttribute('aria-live','polite');
- unlock.append(label,help,field,load,message);
- const invite=document.createElement('div');invite.className='ref-unlock';invite.style.marginTop='12px';
- const inviteLabel=document.createElement('label');inviteLabel.textContent='Have an Invitation Code?';
- const inviteHelp=document.createElement('p');inviteHelp.textContent='Enter the 8-digit referral code shared by the person who invited you. Apply it before placing your order.';
- const inviteRow=document.createElement('div');inviteRow.className='refurl';inviteRow.style.marginTop='10px';
- const inviteField=document.createElement('input');inviteField.id='refInvitationCode';inviteField.placeholder='Enter Invitation Code';inviteField.autocomplete='off';inviteField.maxLength=8;inviteField.style.textTransform='uppercase';
- const inviteApply=document.createElement('button');inviteApply.type='button';inviteApply.textContent='APPLY';
- inviteRow.append(inviteField,inviteApply);
- const inviteMessage=document.createElement('div');inviteMessage.className='ref-message';inviteMessage.setAttribute('aria-live','polite');
- invite.append(inviteLabel,inviteHelp,inviteRow,inviteMessage);
+ const message=document.createElement('div');message.className='ref-message';message.setAttribute('aria-live','polite');message.style.cssText='text-align:center;padding:12px 4px;font-size:13px;line-height:1.6;color:#e5d1ff';
  const ownCodeCard=document.createElement('div');ownCodeCard.className='ref-link-card';ownCodeCard.hidden=true;
  const ownCodeTitle=document.createElement('strong');ownCodeTitle.textContent='YOUR UNIQUE REFERRAL CODE';
  const ownCodeRow=document.createElement('div');ownCodeRow.className='refurl';
@@ -182,7 +167,7 @@ if(view==='refer'){
  ownCodeRow.append(ownCodeValue,ownCodeCopy);ownCodeCard.append(ownCodeTitle,ownCodeRow);
  const linkCard=document.createElement('div');linkCard.className='ref-link-card';linkCard.hidden=true;
  const linkTitle=document.createElement('strong');linkTitle.textContent='YOUR UNIQUE REFERRAL LINK';
- const linkHelp=document.createElement('p');linkHelp.textContent='Share this link. Referrals made through it are tracked to your approved order.';
+ const linkHelp=document.createElement('p');linkHelp.textContent='Share this link. Purchases through it will be connected to your referral account.';
  const linkRow=document.createElement('div');linkRow.className='refurl';
  const linkInput=document.createElement('input');linkInput.readOnly=true;linkInput.setAttribute('aria-label','Your personal referral link');
  const copy=document.createElement('button');copy.type='button';copy.textContent='COPY LINK';
@@ -193,66 +178,61 @@ if(view==='refer'){
  linkCard.append(share);
  const stats=document.createElement('div');stats.className='ref-stats';
  const rules=document.createElement('div');rules.className='ref-rules';
- rules.innerHTML='<strong>Commission rules</strong><ul><li>20% commission applies to eligible direct referrals.</li><li>Commission is counted after the referred customer’s payment is approved.</li><li>Each new order can be linked to one referrer; self-referrals are not allowed.</li><li>Rewards are reviewed and paid manually by the admin. They are not automatic payouts.</li></ul>';
- unlock.hidden=true;message.style.cssText='text-align:center;padding:12px 4px;font-size:13px;line-height:1.6;color:#e5d1ff';
- card.append(promo,ribbon,message,loginLink,unlock,invite,ownCodeCard,linkCard,stats,rules);content.replaceChildren(card);
+ rules.innerHTML='<strong>Commission rules</strong><ul><li>Joining Refer & Earn is free. No purchase is required.</li><li>20% commission applies to eligible direct referrals.</li><li>Commission is counted only after the referred customer’s payment is approved by admin.</li><li>Rewards are verified and paid manually. They are not automatic payouts.</li></ul>';
+ card.append(promo,ribbon,message,loginLink,ownCodeCard,linkCard,stats,rules);content.replaceChildren(card);
  const siteBase=location.origin+location.pathname.replace(/menu\.html$/,'index.html');
+ let dashboardLoading=false;
  async function loadReferralDashboard(){
-  const token=field.value.trim();
-  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token)){message.textContent='Please enter a valid Order Code.';return;}
-  load.disabled=true;load.textContent='LOADING…';message.textContent='Checking your approved order…';linkCard.hidden=true;stats.replaceChildren();
+  if(dashboardLoading)return;
+  dashboardLoading=true;message.textContent='Loading your personal referral dashboard…';
   try{
    const sb=await getSupabase();
-   const {data,error}=await sb.rpc('get_referral_dashboard',{p_order_token:token});
+   const {data:{user},error:authError}=await sb.auth.getUser();
+   if(authError)throw authError;
+   if(!user){ownCodeCard.hidden=true;linkCard.hidden=true;stats.replaceChildren();message.textContent='Apna free referral code aur link paane ke liye pehle Google Login / Sign In karein. Kharidari karna zaroori nahi hai.';loginLink.style.display='block';return;}
+   loginLink.style.display='none';
+   const {data,error}=await sb.rpc('get_my_referral_dashboard');
    if(error)throw error;
    const row=Array.isArray(data)?data[0]:data;
-   if(!row||!row.referral_code)throw new Error('Referral dashboard is available after your order is approved. Please check your Order Code or contact support.');
+   if(!row||!row.referral_code)throw new Error('Referral code abhi create nahi ho paaya. Dobara refresh karein.');
    ownCodeValue.value=row.referral_code;ownCodeCard.hidden=false;
-   const personalLink=siteBase+'?ref='+encodeURIComponent(row.referral_code);
-   linkInput.value=personalLink;linkCard.hidden=false;
+   linkInput.value=siteBase+'?ref='+encodeURIComponent(row.referral_code);linkCard.hidden=false;
    const values=[['TOTAL REFERRALS',row.total_referrals??0],['APPROVED REFERRALS',row.approved_referrals??0],['PENDING COMMISSION','₹'+(row.pending_reward??0)],['PAID COMMISSION','₹'+(row.paid_reward??0)]];
+   stats.replaceChildren();
    values.forEach(([title,value])=>{const box=document.createElement('div');box.className='ref-stat';const strong=document.createElement('strong');strong.textContent=String(value);const small=document.createElement('small');small.textContent=title;box.append(strong,small);stats.append(box);});
-   message.textContent='Your personal referral link is ready. Share it with friends!';
-   localStorage.setItem('vc_payment_token',token);
-  }catch(e){message.textContent=e.message||'Could not load your referral dashboard. Please try again.';}
-  finally{load.disabled=false;load.textContent='REFRESH MY DASHBOARD';}
+   message.textContent='Aapka personal referral code aur link ready hai. Abhi share karein!';
+  }catch(e){message.textContent=e.message||'Referral dashboard load nahi hua. Please refresh karein.';}
+  finally{dashboardLoading=false;}
  }
- load.onclick=loadReferralDashboard;
- field.addEventListener('keydown',e=>{if(e.key==='Enter')loadReferralDashboard();});
+ const refresh=document.createElement('button');refresh.type='button';refresh.className='ref-generate';refresh.textContent='REFRESH MY DASHBOARD';refresh.style.marginTop='12px';refresh.onclick=loadReferralDashboard;
+ card.insertBefore(refresh,stats);
+ await loadReferralDashboard();
+ const refreshTimer=setInterval(()=>{if(document.visibilityState==='visible')loadReferralDashboard();},30000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadReferralDashboard();});
+ window.addEventListener('focus',loadReferralDashboard);
+ const invite=document.createElement('div');invite.className='ref-unlock';invite.style.marginTop='12px';
+ const inviteLabel=document.createElement('label');inviteLabel.textContent='Have an Invitation Code?';
+ const inviteHelp=document.createElement('p');inviteHelp.textContent='Enter the 8-digit referral code shared by the person who invited you. Apply it before placing your order.';
+ const inviteRow=document.createElement('div');inviteRow.className='refurl';inviteRow.style.marginTop='10px';
+ const inviteField=document.createElement('input');inviteField.id='refInvitationCode';inviteField.placeholder='Enter Invitation Code';inviteField.autocomplete='off';inviteField.maxLength=8;inviteField.style.textTransform='uppercase';
+ const inviteApply=document.createElement('button');inviteApply.type='button';inviteApply.textContent='APPLY';
+ inviteRow.append(inviteField,inviteApply);
+ const inviteMessage=document.createElement('div');inviteMessage.className='ref-message';inviteMessage.setAttribute('aria-live','polite');
+ invite.append(inviteLabel,inviteHelp,inviteRow,inviteMessage);card.insertBefore(invite,rules);
  const existingInvitation=localStorage.getItem('vc_referral_code');
  if(existingInvitation){inviteField.value=existingInvitation;inviteField.disabled=true;inviteApply.disabled=true;inviteApply.textContent='APPLIED ✓';inviteMessage.textContent='An invitation code is already saved on this device for your next order.';}
  async function applyInvitationCode(){
-  const code=inviteField.value.trim().toUpperCase();
+  const code=inviteField.value.trim();
   if(!/^[0-9]{8}$/.test(code)){inviteMessage.textContent='Enter a valid 8-digit invitation code.';return;}
   inviteApply.disabled=true;inviteApply.textContent='CHECKING…';inviteMessage.textContent='Verifying invitation code…';
   try{
-   const sb=await getSupabase();
-   const {data,error}=await sb.rpc('validate_referral_code',{p_referral_code:code});
-   if(error)throw error;
-   if(data!==true)throw new Error('This invitation code is invalid or its owner is not approved.');
-   localStorage.setItem('vc_referral_code',code);
-   inviteField.value=code;inviteField.disabled=true;inviteApply.textContent='APPLIED ✓';
+   const sb=await getSupabase();const {data,error}=await sb.rpc('validate_referral_code',{p_referral_code:code});
+   if(error)throw error;if(data!==true)throw new Error('This invitation code is invalid.');
+   localStorage.setItem('vc_referral_code',code);inviteField.value=code;inviteField.disabled=true;inviteApply.textContent='APPLIED ✓';
    inviteMessage.textContent='Invitation code applied! Your next eligible order will be linked to this referrer.';
-  }catch(e){inviteApply.disabled=false;inviteApply.textContent='APPLY';inviteMessage.textContent=e.message||'Could not verify this code. Please try again.';}
+  }catch(e){inviteApply.disabled=false;inviteApply.textContent='APPLY';inviteMessage.textContent=e.message||'Could not verify this code.';}
  }
- inviteApply.onclick=applyInvitationCode;
- inviteField.addEventListener('keydown',e=>{if(e.key==='Enter')applyInvitationCode();});
- const savedToken=localStorage.getItem('vc_payment_token');
- if(savedToken){field.value=savedToken;loadReferralDashboard();}
- else{
-  (async()=>{
-   try{
-    const sb=await getSupabase();
-    const {data:{user}}=await sb.auth.getUser();
-    if(!user){message.textContent='Apna permanent 8-digit referral code aur personal link dekhne ke liye Sign In / Google Login karein. Approved purchase ke baad ye yahin automatically show hoga.';loginLink.style.display='block';return;}
-    const {data:myOrders,error}=await sb.rpc('get_my_orders');
-    if(error)throw error;
-    const approved=(myOrders||[]).find(order=>String(order.status||'').toLowerCase()==='approved'&&order.order_code);
-    if(approved){field.value=approved.order_code;loadReferralDashboard();}
-    else message.textContent='Abhi is account par approved purchase nahi mila. Purchase approve hote hi aapka unique 8-digit referral code aur personal referral link yahan automatically show hoga.';
-   }catch(e){message.textContent='Referral dashboard abhi load nahi ho paaya. Page refresh karke dobara try karein.';}
-  })();
- }
+ inviteApply.onclick=applyInvitationCode;inviteField.addEventListener('keydown',e=>{if(e.key==='Enter')applyInvitationCode();});
 }
 if(view==='orders'){
  content.replaceChildren();actions.replaceChildren();
