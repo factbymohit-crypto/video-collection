@@ -24,29 +24,7 @@
 .site-menu-note{color:#aaa;font-size:11px;line-height:1.5;padding:14px 10px}
 @media(max-width:480px){.site-menu-toggle{top:34px;left:10px;width:26px;height:26px;font-size:15px}}
 
-.collection-intro{position:relative;overflow:hidden;margin:4px 0 18px;padding:22px 18px;border:1px solid #71552c;border-radius:20px;background:radial-gradient(circle at 90% 0,#49306c 0,transparent 42%),linear-gradient(135deg,#211a36,#11121d 65%,#17130d);box-shadow:0 16px 38px #0008}
-.collection-intro:after{content:"✦";position:absolute;right:18px;bottom:-24px;font-size:100px;color:#ffffff0b;pointer-events:none}
-.intro-kicker{font-size:10px;font-weight:900;letter-spacing:2px;color:#d9b8ff}
-.collection-intro h2{font-size:clamp(21px,5vw,29px);margin:9px 0 7px;color:#fff}
-.collection-intro p{margin:0;color:#c9c4d5;font-size:13px;line-height:1.5}
-.collection-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
-.collection-stats div{padding:10px 6px;border:1px solid #ffffff20;border-radius:11px;background:#ffffff0b;text-align:center}
-.collection-stats strong{display:block;color:#f3d58b;font-size:20px}
-.collection-stats span{display:block;color:#c9c4d5;font-size:10px;margin-top:3px}
-.catalog-tools{margin:0 0 14px;padding:13px;border:1px solid #3c3650;border-radius:15px;background:linear-gradient(140deg,#171522,#101014)}
-.search-wrap{display:flex;align-items:center;gap:9px;padding:0 12px;border:1px solid #5a4a76;border-radius:11px;background:#0c0b12;color:#c7a8ff}
-.search-wrap span{font-size:23px;line-height:1}
-.search-wrap input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;padding:12px 0;font-size:14px}
-.search-wrap input::placeholder{color:#8d879b}
-.filter-row{display:flex;gap:8px;overflow-x:auto;padding:11px 0 2px;scrollbar-width:none}
-.filter-row::-webkit-scrollbar{display:none}
-.filter-chip{flex:0 0 auto;border:1px solid #51436c;border-radius:30px;padding:8px 13px;background:#211b2d;color:#d8c6f3;font-size:11px;font-weight:800;cursor:pointer}
-.filter-chip.active{background:linear-gradient(110deg,#7041a3,#9b72d5);border-color:#b99be4;color:#fff}
-.catalog-result{margin:8px 2px 0;color:#aaa3b7;font-size:11px}
-.card{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
-.card:active{transform:scale(.985)}
-.card:hover{border-color:#9b79d1;box-shadow:0 14px 32px #583d8a33}
-@media(max-width:520px){.collection-intro{padding:18px 14px}.collection-stats strong{font-size:18px}.catalog-tools{padding:10px}.filter-chip{padding:8px 11px}}
+@media(max-width:520px){.catalog-tools{padding:10px}.filter-chip{padding:8px 11px}}
 </style></head><body>
 
 <button class="site-menu-toggle" id="siteMenuToggle" aria-label="Open menu" aria-expanded="false">☰</button>
@@ -73,12 +51,6 @@
 </section>
 <div class="trust-banner"><img src="/assets/site-banner.png" alt="India’s Premium Video Collection Banner" loading="lazy" decoding="async" fetchpriority="low"></div>
 <main class="wrap">
-<section class="collection-intro">
-  <div class="intro-kicker">✦ THE MEMBER COLLECTION ✦</div>
-  <h2>Discover Your Next Collection</h2>
-  <p>Explore hand-picked collections, featured picks and today's listed prices.</p>
-  <div class="collection-stats"><div><strong id="collectionCount">—</strong><span>Collections</span></div><div><strong id="videoTotal">—</strong><span>Listed videos</span></div><div><strong>24/7</strong><span>Browse anytime</span></div></div>
-</section>
 <section class="catalog-tools" aria-label="Find a collection">
   <label class="search-wrap"><span>⌕</span><input id="catalogSearch" type="search" placeholder="Search collections..." autocomplete="off" aria-label="Search collections"></label>
   <div class="filter-row"><button class="filter-chip active" type="button" data-filter="all">All Collections</button><button class="filter-chip" type="button" data-filter="trending">🔥 Trending</button><button class="filter-chip" type="button" data-filter="budget">Under ₹200</button></div>
@@ -135,8 +107,8 @@ function applyCatalogFilters(){
  document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===catalogFilter));
 }
 function updateCollectionStats(){
- $('collectionCount').textContent=cats.length;
- $('videoTotal').textContent=cats.reduce((sum,item)=>sum+Number(item.videos||0),0).toLocaleString('en-IN')+'+';
+ if($('collectionCount'))$('collectionCount').textContent=cats.length;
+ if($('videoTotal'))$('videoTotal').textContent=cats.reduce((sum,item)=>sum+Number(item.videos||0),0).toLocaleString('en-IN')+'+';
  applyCatalogFilters();
 }
 $('catalogSearch').addEventListener('input',applyCatalogFilters);
