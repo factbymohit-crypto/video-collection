@@ -110,7 +110,7 @@ if(view==='support'){
 if(view==='refer'){
  document.getElementById('kicker').textContent='Share • Refer • Earn';
  document.getElementById('heading').textContent='Earn 20% Direct Commission';
- document.getElementById('intro').textContent='Invite friends to Video Collection with your personal referral link. When someone purchases through your link and their payment is approved, you earn 20% commission on that eligible order.';
+ document.getElementById('intro').textContent='Invite friends to Video Collection with your referral link. When someone purchases through your link and their payment is approved, you earn 20% commission on that eligible order.';
  const hero=document.querySelector('.hero');hero.classList.add('ref-hero');
  const card=document.createElement('article');card.className='ref-dashboard';
  const promo=document.createElement('div');promo.className='ref-promo';
@@ -118,16 +118,10 @@ if(view==='refer'){
  const ribbon=document.createElement('div');ribbon.className='ref-ribbon';ribbon.textContent='✦ DIRECT REFERRAL PROGRAM ✦';
  const percent=document.createElement('div');percent.className='ref-big';percent.textContent='20%';
  const headline=document.createElement('h2');headline.className='ref-headline';headline.textContent='DIRECT COMMISSION';
- const sub=document.createElement('p');sub.className='ref-subline';sub.textContent='Earn on every eligible purchase made through your personal link.';
+ const sub=document.createElement('p');sub.className='ref-subline';sub.textContent='Share the referral link shown below and earn on eligible purchases after approval.';
  const steps=document.createElement('div');steps.className='ref-steps';
- const stepsData=[['01','Get your link','Unlock your personal referral link using your approved Order Code.'],['02','Share with friends','Send your link to friends. When they open it, the referral is attached to their new order.'],['03','Earn after approval','Get 20% of the eligible order amount after the referred customer’s payment is approved.']];
+ const stepsData=[['01','Get your link','Copy the referral link shown below and share it with friends.'],['02','Share with friends','Send your link to friends. When they open it, the referral is attached to their new order.'],['03','Earn after approval','Get 20% of the eligible order amount after the referred customer’s payment is approved.']];
  stepsData.forEach(([n,t,d])=>{const item=document.createElement('div');item.className='ref-step';const num=document.createElement('b');num.textContent=n;const wrap=document.createElement('div');const strong=document.createElement('strong');strong.textContent=t;const small=document.createElement('small');small.textContent=d;wrap.append(strong,small);item.append(num,wrap);steps.append(item)});
- const form=document.createElement('div');form.className='ref-unlock';
- const label=document.createElement('label');label.textContent='Unlock your personal referral link';label.htmlFor='refOrderCode';
- const hint=document.createElement('p');hint.textContent='Enter the Order Code from your own approved purchase.';
- const codeField=document.createElement('input');codeField.id='refOrderCode';codeField.placeholder='Paste your Order Code';codeField.autocomplete='off';
- const loadButton=document.createElement('button');loadButton.className='ref-generate';loadButton.textContent='Generate My Referral Link';
- const message=document.createElement('div');message.className='ref-message';message.textContent='Your link is available after your own order has been approved.';
  const linkWrap=document.createElement('div');linkWrap.className='ref-link-card';linkWrap.hidden=false;
  const linkTitle=document.createElement('strong');linkTitle.textContent='REFER LINK';
  const linkHelp=document.createElement('p');linkHelp.textContent='Share this website link with friends. This is a common link, not a personal referral-tracking link.';
@@ -142,22 +136,7 @@ if(view==='refer'){
  const stats=document.createElement('div');stats.className='ref-stats';
  const rules=document.createElement('div');rules.className='ref-rules';
  rules.innerHTML='<strong>Commission rules</strong><ul><li>20% commission is for direct referrals only.</li><li>Commission is added only after the referred order is approved.</li><li>Each new order can be linked to one referrer; self-referrals are not allowed.</li><li>Rewards are reviewed and paid manually by the admin. They are not instant or automatic payouts.</li></ul>';
- form.append(label,hint,codeField,loadButton,message);
- card.append(promo,ribbon,percent,linkWrap,headline,sub,steps,form,stats,rules);content.replaceChildren(card);
- const savedToken=localStorage.getItem('vc_payment_token');if(savedToken)codeField.value=savedToken;
- loadButton.onclick=async()=>{
-  const token=codeField.value.trim();if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token)){message.textContent='Please enter a valid Order Code.';return;}
-  loadButton.disabled=true;loadButton.textContent='PLEASE WAIT…';message.textContent='Checking your order approval…';stats.replaceChildren();
-  try{
-   const supabase=await getSupabase();const {data,error}=await supabase.rpc('get_referral_dashboard',{p_order_token:token});
-   if(error)throw error;const row=Array.isArray(data)?data[0]:data;if(!row)throw new Error('Referral details are not available. Please check your Order Code.');
-   const base=location.origin+location.pathname.replace(/menu\\.html$/,'index.html');
-   linkInput.value=base+'?ref='+encodeURIComponent(row.referral_code);linkWrap.hidden=false;
-   [['Total referrals',row.total_referrals],['Approved purchases',row.approved_referrals],['Pending commission','₹'+row.pending_reward],['Paid commission','₹'+row.paid_reward]].forEach(([label,value])=>{const tile=document.createElement('div');tile.className='ref-stat';const strong=document.createElement('strong');strong.textContent=value;const small=document.createElement('span');small.textContent=label;tile.append(strong,small);stats.append(tile)});
-   message.textContent='Your referral link is ready. Share it with friends to earn 20% on eligible direct purchases after approval.';
-  }catch(e){message.textContent=e.message||'Could not load your referral dashboard. Please try again.';}
-  finally{loadButton.disabled=false;loadButton.textContent='Generate My Referral Link';}
- };
+ card.append(promo,ribbon,percent,linkWrap,headline,sub,steps,rules);content.replaceChildren(card);
 }
 if(view==='orders'){
  const p=document.createElement('article');p.className='panel';const h=document.createElement('h2');h.textContent='Latest saved order';const status=document.createElement('div');status.className='status';status.textContent='Checking your saved order…';p.append(h,status);content.append(p);
