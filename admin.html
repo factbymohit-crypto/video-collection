@@ -14,7 +14,7 @@ input,button{font:inherit;border-radius:9px;padding:12px;border:1px solid #555;b
 button{background:var(--gold);color:#17120a;border:0;font-weight:700;cursor:pointer}
 button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;color:#fff}
 .small{color:var(--muted);font-size:13px}.hidden{display:none}.item{border-top:1px solid #444;padding:16px 0}.meta{color:#ddd;line-height:1.7}.actions{display:flex;gap:8px}.actions button{flex:1}.status{font-weight:700;color:var(--gold)}img.proof{display:block;max-width:100%;max-height:420px;border-radius:10px;margin:10px 0;border:1px solid #555}
-</style>
+.overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.overview-tile{padding:14px;border:1px solid #48405d;border-radius:13px;background:linear-gradient(145deg,#262039,#17151e)}.overview-tile:nth-child(2){background:linear-gradient(145deg,#153b51,#17151e);border-color:#28617a}.overview-tile:nth-child(3){background:linear-gradient(145deg,#164432,#17151e);border-color:#28684a}.overview-tile:nth-child(4){background:linear-gradient(145deg,#4a2c18,#17151e);border-color:#81502b}.overview-tile strong{display:block;font-size:25px;color:#fff}.overview-tile span{font-size:11px;color:#c9c2d5}.overview-note{font-size:11px;color:#aaa;margin:8px 0 0}@media(min-width:650px){.overview-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}</style>
 </head>
 <body>
 <main>
@@ -59,6 +59,7 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
       </form>
       <div id="productsList"><p class="small">Loading products…</p></div>
     </div>
+    <div class="panel"><h2>Business Overview</h2><p class="small">Read-only snapshot from your existing orders and activity records. No payment settings are changed here.</p><div class="overview-grid"><div class="overview-tile"><strong id="overviewRequests">—</strong><span>Requests in latest 100</span></div><div class="overview-tile"><strong id="overviewPending">—</strong><span>Pending review</span></div><div class="overview-tile"><strong id="overviewApproved">—</strong><span>Approved</span></div><div class="overview-tile"><strong id="overviewToday">—</strong><span>Visitor sessions today</span></div></div><p class="overview-note">Figures refresh when the dashboard loads or you refresh activity/requests. Approved count is not a payout statement.</p></div>
     <div class="panel"><h2>Live website activity</h2><p class="small">Recent page visits and key actions. Visitor identity is not collected; sessions use a random browser ID.</p><p id="onlineCount" class="status">Connecting to live visitor count…</p><div class="actions"><button id="activityRefresh" type="button" class="secondary">Refresh activity</button></div><p id="activitySummary" class="small">Loading activity…</p><div id="activityFeed"></div></div>
     <div class="panel"><h2>Pending requests</h2><div id="pending"></div></div>
     <div class="panel"><h2>Reviewed requests</h2><div id="reviewed"></div></div>
@@ -92,6 +93,9 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
     if(error){say("msg","Could not load requests: "+error.message);return;}
     const pending = data.filter(x=>x.status==="pending");
     const reviewed = data.filter(x=>x.status!=="pending");
+    $("overviewRequests").textContent=data.length;
+    $("overviewPending").textContent=pending.length;
+    $("overviewApproved").textContent=data.filter(x=>x.status==="approved").length;
     $("pending").innerHTML = pending.length ? "" : '<p class="small">No pending requests.</p>';
     $("reviewed").innerHTML = reviewed.length ? "" : '<p class="small">No reviewed requests.</p>';
     for (const row of pending) await renderRow(row,"pending");
@@ -279,6 +283,7 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
     const today=new Date();today.setHours(0,0,0,0);
     const todayRows=data.filter(x=>new Date(x.created_at)>=today);
     const visitors=new Set(todayRows.map(x=>x.session_id)).size;
+    $("overviewToday").textContent=visitors;
     say("activitySummary",visitors+" visitor session(s) today · "+todayRows.length+" tracked action(s) today · Showing latest "+data.length);
     renderActivity(data);
   }
