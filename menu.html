@@ -153,7 +153,7 @@ if(view==='refer'){
  document.getElementById('kicker').textContent='Share • Refer • Earn';
  document.getElementById('heading').textContent='Earn 20% Direct Commission';
  document.getElementById('intro').textContent='Get your own referral code and link instantly after free sign-in. No purchase needed.';
- document.querySelector('.hero').classList.add('ref-hero');
+ document.querySelector('.hero').hidden=true;
  const card=document.createElement('article');card.className='ref-dashboard';
  const promo=document.createElement('div');promo.className='ref-promo';
  promo.innerHTML='<div class="ref-promo-copy"><span>YOUR PERSONAL REFERRAL</span><strong>Give a link.<br><em>Get 20%.</em></strong><small>Join free. Earn direct commission on eligible purchases after approval.</small></div><div class="ref-promo-art"><div class="ref-person">👩🏻‍💻</div><div class="ref-phone-art"><b>Refer & Earn</b><div class="ref-phone-banner">20%<small>DIRECT COMMISSION</small></div><p>Your personal referral link</p><div class="ref-phone-code">UNIQUE LINK ↗</div><div class="ref-phone-share">SHARE LINK</div></div><div class="ref-person">👨🏽‍💻</div></div>';
