@@ -239,11 +239,37 @@ if(view==='refer'){
  if(savedToken){field.value=savedToken;loadReferralDashboard();}
 }
 if(view==='orders'){
- const p=document.createElement('article');p.className='panel';const h=document.createElement('h2');h.textContent='Latest saved order';const status=document.createElement('div');status.className='status';status.textContent='Checking your saved order…';p.append(h,status);content.append(p);
- const token=localStorage.getItem('vc_payment_token');
- if(!token){status.textContent='No order is saved in this browser. Enter the Order Code you received when placing your order:';const field=document.createElement('input');field.className='field';field.placeholder='Paste your Order Code';field.id='crossDeviceOrderCode';const check=document.createElement('button');check.className='btn';check.textContent='Check my order';check.style.marginTop='10px';check.onclick=async()=>{const code=field.value.trim();if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(code)){status.textContent='Please enter a valid Order Code.';return}localStorage.setItem('vc_payment_token',code);status.textContent='Checking your order…';const supabase=await getSupabase();const {data:result,error}=await supabase.rpc('get_payment_status',{p_token:code});if(error){status.textContent='Could not check right now. Please try again.';return}const row=Array.isArray(result)?result[0]:result;if(!row){status.textContent='Order not found. Check the code and try again.';return}if(row.status==='approved'){status.textContent='Payment Approved — Membership Renewal Plans. Your payment is approved. To continue your membership, choose a duration below. The renewal charge is separate.';[{label:'3 Months — ₹299',amount:299},{label:'6 Months — ₹399',amount:399},{label:'1 Year — ₹599',amount:599}].forEach(plan=>{const a=document.createElement('a');a.style.cssText='display:block;padding:14px;margin-top:10px;border-radius:12px;color:'+(plan.amount===599?'#082f1b':'#fff')+';font-weight:700;text-align:center;text-decoration:none;background:'+(plan.amount===299?'linear-gradient(110deg,#4c267c,#8b5cf6)':plan.amount===399?'linear-gradient(110deg,#075985,#0ea5e9)':'linear-gradient(110deg,#166534,#22c55e)');a.href='upi://pay?pa=nehadukan@ptyes&pn=Pappu%20Singh&am='+plan.amount+'&cu=INR';a.innerHTML=plan.label+'<br><span style="font-size:12px;letter-spacing:1px">PAY NOW</span>';actions.append(a)});const note=document.createElement('p');note.className='small';note.textContent='After paying, send your payment screenshot to support. Access/renewal will be confirmed after Admin verification.';actions.append(note);const support=document.createElement('a');support.className='btn secondary';support.href='https://t.me/Vipvideowala01';support.target='_blank';support.rel='noopener';support.textContent='Send screenshot to Telegram Support';actions.append(support)}else status.textContent=row.status==='rejected'?'Rejected — please contact support.':'Pending — waiting for manual verification.'};p.append(field,check)}
- else {const supabase=await getSupabase();const {data:result,error}=await supabase.rpc('get_payment_status',{p_token:token});if(error)status.textContent='We could not check the status right now. Please try again later or contact support.';else{const row=Array.isArray(result)?result[0]:result;if(!row)status.textContent='No matching request was found. Please contact support.';else if(row.status==='approved'){status.textContent='Payment Approved — Membership Renewal Plans. Your payment is approved. To continue your membership, choose a duration below. The renewal charge is separate.';[{label:'3 Months — ₹299',amount:299},{label:'6 Months — ₹399',amount:399},{label:'1 Year — ₹599',amount:599}].forEach(plan=>{const a=document.createElement('a');a.style.cssText='display:block;padding:14px;margin-top:10px;border-radius:12px;color:'+(plan.amount===599?'#082f1b':'#fff')+';font-weight:700;text-align:center;text-decoration:none;background:'+(plan.amount===299?'linear-gradient(110deg,#4c267c,#8b5cf6)':plan.amount===399?'linear-gradient(110deg,#075985,#0ea5e9)':'linear-gradient(110deg,#166534,#22c55e)');a.href='upi://pay?pa=nehadukan@ptyes&pn=Pappu%20Singh&am='+plan.amount+'&cu=INR';a.innerHTML=plan.label+'<br><span style="font-size:12px;letter-spacing:1px">PAY NOW</span>';actions.append(a)});const note=document.createElement('p');note.className='small';note.textContent='After paying, send your payment screenshot to support. Access/renewal will be confirmed after Admin verification.';actions.append(note);const support=document.createElement('a');support.className='btn secondary';support.href='https://t.me/Vipvideowala01';support.target='_blank';support.rel='noopener';support.textContent='Send screenshot to Telegram Support';actions.append(support)}else if(row.status==='rejected')status.textContent='Rejected — please contact support with your transaction reference.';else status.textContent='Pending — your payment is waiting for manual verification. Please check again later.'}}
+ content.replaceChildren();actions.replaceChildren();
+ const card=document.createElement('article');card.className='panel';
+ const heading=document.createElement('h2');heading.textContent='My Orders';
+ const intro=document.createElement('p');intro.textContent='Yahan aapke account se kiye gaye payment orders aur unka latest status dikhega.';
+ const list=document.createElement('div');list.style.cssText='display:grid;gap:12px;margin-top:14px';
+ const message=document.createElement('div');message.className='status';message.textContent='Aapke orders load ho rahe hain…';
+ card.append(heading,intro,message,list);content.append(card);
+ const supabase=await getSupabase();
+ const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError){message.textContent='Account check nahi ho paaya. Page refresh karke dobara try karein.';}
+ else if(!user){message.textContent='Apne payment orders dekhne ke liye pehle Sign In karein.';const login=document.createElement('a');login.className='btn';login.href='menu.html?view=profile&mode=signin';login.textContent='Sign In / Google Login';actions.append(login);}
+ else{
+  const savedToken=localStorage.getItem('vc_payment_token');
+  if(savedToken){try{await supabase.rpc('claim_my_order',{p_order_code:savedToken});}catch(e){console.warn('Saved order auto-link skipped:',e);}}
+  const {data:orders,error}=await supabase.rpc('get_my_orders');
+  if(error){message.textContent='Orders abhi load nahi ho paaye. Thodi der baad refresh karein.';}
+  else if(!orders?.length){message.textContent='Abhi is account se koi payment order nahi mila. Agla payment karte waqt isi account mein sign in rahein.';}
+  else{
+   message.textContent=orders.length+' order'+(orders.length===1?'':'s')+' found';
+   orders.forEach(order=>{
+    const item=document.createElement('section');item.className='status';item.style.cssText='display:grid;gap:6px;padding:14px;border:1px solid rgba(212,175,115,.25);border-radius:12px';
+    const name=document.createElement('strong');name.textContent=order.category||'Video Collection Order';
+    const amount=document.createElement('span');amount.textContent='Amount: ₹'+Number(order.amount||0).toLocaleString('en-IN');
+    const state=document.createElement('span');const st=String(order.status||'pending').toLowerCase();state.textContent='Payment status: '+(st==='approved'?'Approved':st==='rejected'?'Rejected':'Pending');
+    const date=document.createElement('small');date.textContent=order.created_at?'Order date: '+new Date(order.created_at).toLocaleString('en-IN'):'';
+    item.append(name,amount,state,date);list.append(item);
+   });
+  }
+ }
 }
+
 if(view==='trending'||view==='discount'){
  const box=document.createElement('article');box.className='panel';const h=document.createElement('h2');h.textContent=view==='trending'?'Live trending collections':'Current catalogue prices';const list=document.createElement('div');list.className='status';list.textContent='Loading catalogue…';box.append(h,list);content.append(box);
  const supabase=await getSupabase();const {data:products,error}=await supabase.from('products').select('title,price,original_price,is_trending,is_active').eq('is_active',true).order('sort_order',{ascending:true});
