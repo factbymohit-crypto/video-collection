@@ -34,9 +34,9 @@
 .hero-social-links{display:flex;gap:10px;margin-top:10px;z-index:1}
 .hero-social-links a{display:flex;align-items:center;gap:7px;padding:7px 15px;border:1px solid #b8dfff88;border-radius:30px;background:#ffffff12;color:#fff;text-decoration:none;font-size:12px;font-weight:800;box-shadow:0 4px 14px #0004}
 .hero-social-links svg{width:17px;height:17px}
-.hero-slider-dots{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;justify-content:center;gap:7px;padding:5px 9px;border:1px solid #ffffff24;border-radius:20px;background:#08061099;backdrop-filter:blur(6px)}
-.hero-dot{width:6px;height:6px;flex:0 0 6px;border:0;border-radius:50%;padding:0;background:#b8a7cc;cursor:pointer;transition:transform .2s,background .2s,box-shadow .2s}
-.hero-dot.active{width:8px;height:8px;flex-basis:8px;background:#fff;transform:scale(1.05);box-shadow:0 0 8px #e2c5ff}
+.hero-slider-dots{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;justify-content:center;gap:5px;padding:2px 4px;margin:0;border:0;border-radius:10px;background:transparent;backdrop-filter:none}
+.hero-dot{width:5px;height:5px;flex:0 0 5px;border:0;border-radius:50%;padding:0;background:#c9b8dc;cursor:pointer;transition:transform .2s,background .2s,box-shadow .2s}
+.hero-dot.active{width:6px;height:6px;flex-basis:6px;background:#fff;transform:scale(1);box-shadow:0 0 5px #e2c5ff}
 @media(max-width:520px){.hero-slider{padding:0 12px;margin-bottom:12px}.hero-slide{min-height:0;height:auto;padding:12px 10px}.hero-slide-title{margin:5px 0 2px}.hero-commission{margin:5px 0}.hero-slide-cta{padding:6px 13px;font-size:9px}.hero-social-links{margin-top:8px}.hero-social-links a{padding:6px 12px}}
 @media(prefers-reduced-motion:reduce){.hero-slider-track,.hero-dot{transition:none}}
 
@@ -154,11 +154,11 @@ header p{display:table;margin:10px auto 0;padding:6px 13px;border:1px solid #735
         </div>
       </div>
     </div>
-  </div>
   <div class="hero-slider-dots" id="heroSliderDots" aria-label="Choose banner">
     <button class="hero-dot active" type="button" aria-label="Show banner 1" aria-current="true"></button>
     <button class="hero-dot" type="button" aria-label="Show banner 2"></button>
     <button class="hero-dot" type="button" aria-label="Show banner 3"></button>
+  </div>
   </div>
 </section>
 <main class="wrap">
