@@ -101,7 +101,7 @@ if(view==='refer'){
  const loadButton=document.createElement('button');loadButton.className='ref-generate';loadButton.textContent='Generate My Referral Link';
  const message=document.createElement('div');message.className='ref-message';message.textContent='Your link is available after your own order has been approved.';
  const linkWrap=document.createElement('div');linkWrap.className='ref-link-card';linkWrap.hidden=true;
- const linkTitle=document.createElement('strong');linkTitle.textContent='YOUR PERSONAL REFERRAL LINK';
+ const linkTitle=document.createElement('strong');linkTitle.textContent='REFER LINK';
  const linkHelp=document.createElement('p');linkHelp.textContent='Copy this link and share it with friends.';
  const linkRow=document.createElement('div');linkRow.className='refurl';
  const linkInput=document.createElement('input');linkInput.readOnly=true;linkInput.setAttribute('aria-label','Your personal referral link');
@@ -111,8 +111,8 @@ if(view==='refer'){
  const stats=document.createElement('div');stats.className='ref-stats';
  const rules=document.createElement('div');rules.className='ref-rules';
  rules.innerHTML='<strong>Commission rules</strong><ul><li>20% commission is for direct referrals only.</li><li>Commission is added only after the referred order is approved.</li><li>Each new order can be linked to one referrer; self-referrals are not allowed.</li><li>Rewards are reviewed and paid manually by the admin. They are not instant or automatic payouts.</li></ul>';
- form.append(label,hint,codeField,loadButton,message,linkWrap);
- card.append(ribbon,percent,headline,sub,steps,form,stats,rules);content.replaceChildren(card);
+ form.append(label,hint,codeField,loadButton,message);
+ card.append(ribbon,percent,linkWrap,headline,sub,steps,form,stats,rules);content.replaceChildren(card);
  const savedToken=localStorage.getItem('vc_payment_token');if(savedToken)codeField.value=savedToken;
  loadButton.onclick=async()=>{
   const token=codeField.value.trim();if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token)){message.textContent='Please enter a valid Order Code.';return;}
