@@ -61,6 +61,7 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
     </div>
     <div class="panel"><h2>Business Overview</h2><p class="small">Read-only snapshot from your existing orders and activity records. No payment settings are changed here.</p><div class="overview-grid"><div class="overview-tile"><strong id="overviewRequests">—</strong><span>Requests in latest 100</span></div><div class="overview-tile"><strong id="overviewPending">—</strong><span>Pending review</span></div><div class="overview-tile"><strong id="overviewApproved">—</strong><span>Approved</span></div><div class="overview-tile"><strong id="overviewToday">—</strong><span>Visitor sessions today</span></div></div><p class="overview-note">Figures refresh when the dashboard loads or you refresh activity/requests. Approved count is not a payout statement.</p></div>
     <div class="panel"><h2>Live website activity</h2><p class="small">Recent page visits and key actions. Visitor identity is not collected; sessions use a random browser ID.</p><p id="onlineCount" class="status">Connecting to live visitor count…</p><div class="actions"><button id="activityRefresh" type="button" class="secondary">Refresh activity</button></div><p id="activitySummary" class="small">Loading activity…</p><div id="activityFeed"></div></div>
+    <div class="panel" id="pendingVisitorsPanel"><h2>Pending Customers</h2><p class="small">Visitors who clicked through to payment but have not submitted a payment request. Visitors are shown as anonymous browser sessions; no personal WhatsApp number or identity is collected.</p><div class="actions"><button id="pendingVisitorsRefresh" type="button" class="secondary">Refresh pending customers</button></div><p id="pendingVisitorsSummary" class="small">Loading pending customers…</p><div id="pendingVisitorsList"></div></div>
     <div class="panel" id="referralRewardsPanel"><h2>Refer &amp; Earn — Reward Payouts</h2><p class="small">Rewards are created only after a referred order is approved. Verify the referral and send the 20% payout manually from your UPI app; then enter its transaction reference below.</p><div class="actions"><button id="refreshReferralRewards" type="button" class="secondary">Refresh referral rewards</button></div><p id="referralAdminMsg" class="small" aria-live="polite">Loading referral rewards…</p><div id="referralRewardsList"></div></div>
     <div class="panel" id="manageReferralCode">
       <h2>Manage Referral Code</h2>
@@ -106,6 +107,7 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
       loadCustomerReviews(),
       loadProducts(),
       loadActivity(),
+      loadPendingVisitors(),
       loadReferralRewards(),
       loadManagedReferralCode()
     ]);
@@ -402,6 +404,25 @@ button.secondary{background:#38343a;color:#fff}button.reject{background:#8e3434;
     if(!rows.length){feed.innerHTML='<p class="small">No activity recorded yet. Add the tracker to the storefront to begin.</p>';return;}
     feed.innerHTML=rows.map(row=>'<article class="item"><div class="meta"><b>'+escapeHtml(activityLabels[row.event_type]||row.event_type)+'</b><br>'+escapeHtml(row.product_title||row.page_path||"/")+'<br><span class="small">'+escapeHtml(new Date(row.created_at).toLocaleString())+' · Session '+escapeHtml(String(row.session_id).slice(0,8))+'</span></div></article>').join('');
   }
+  async function loadPendingVisitors(){
+    const host=$("pendingVisitorsList"), summary=$("pendingVisitorsSummary");
+    summary.textContent="Loading pending customers…"; host.replaceChildren();
+    const {data,error}=await client.rpc("admin_list_pending_visitors");
+    if(error){summary.textContent="Could not load pending customers: "+error.message;return;}
+    if(!data||!data.length){summary.textContent="No pending checkout sessions found in the last 14 days.";return;}
+    summary.textContent=data.length+" pending checkout session(s) · Anonymous browser sessions only";
+    for(const row of data){
+      const card=document.createElement("article");card.className="item";
+      const meta=document.createElement("div");meta.className="meta";
+      const title=document.createElement("b");title.textContent=row.product_title||"Collection not identified";
+      const first=document.createElement("p");first.className="small";first.textContent="Payment page opened: "+new Date(row.first_payment_click).toLocaleString();
+      const last=document.createElement("p");last.className="small";last.textContent="Last payment-page activity: "+new Date(row.last_activity).toLocaleString();
+      const note=document.createElement("p");note.className="small";note.textContent="Anonymous session · No contact details available";
+      meta.append(title,first,last,note);card.append(meta);host.append(card);
+    }
+  }
+  $("pendingVisitorsRefresh").addEventListener("click",loadPendingVisitors);
+
   async function loadActivity(){
     say("activitySummary","Loading recent activity…");
     const {data,error}=await client.from("site_activity").select("id,session_id,event_type,page_path,product_title,created_at").order("created_at",{ascending:false}).limit(100);
