@@ -99,19 +99,38 @@ async function updateStatus(id,status,btn){btn.disabled=true;const {error}=await
 if(location.search.includes('admin=1')){$('adminModal').classList.add('show');const {data:{session}}=await supabase.auth.getSession();if(session)await loadAdmin()}
 </script>
 <style>
-/* Always-visible Instagram support shortcut */
-.instagram-support-float{position:fixed;right:16px;bottom:22px;z-index:99999;display:flex;flex-direction:column;align-items:center;gap:5px;text-decoration:none;font-family:Arial,sans-serif;-webkit-tap-highlight-color:transparent}
-.instagram-support-float .instagram-support-icon{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(45deg,#feda75 0%,#fa7e1e 28%,#d62976 58%,#962fbf 78%,#4f5bd5 100%);box-shadow:0 4px 14px #0008;border:2px solid #fff}
-.instagram-support-float .instagram-support-icon svg{width:29px;height:29px;display:block}
-.instagram-support-float .instagram-support-label{font-size:11px;line-height:1;font-weight:700;color:#fff;background:#181818;border:1px solid #b58a42;border-radius:20px;padding:5px 10px;box-shadow:0 2px 8px #0006}
-@media(max-width:480px){.instagram-support-float{right:13px;bottom:18px}.instagram-support-float .instagram-support-icon{width:50px;height:50px}}
+/* Floating Contact Us shortcut and on-page contact chooser */
+.contact-us-float{position:fixed;right:16px;bottom:22px;z-index:99999;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:0;cursor:pointer;font-family:Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+.contact-us-float .contact-us-icon{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#f0d68b,#a8792b 55%,#4b3516);box-shadow:0 4px 16px #0009;border:2px solid #f7e5b4;color:#17120a}
+.contact-us-float .contact-us-icon svg{width:29px;height:29px;display:block}
+.contact-us-float .contact-us-label{font-size:11px;line-height:1;font-weight:800;color:#fff;background:#181818;border:1px solid #b58a42;border-radius:20px;padding:5px 10px;box-shadow:0 2px 8px #0006}
+.contact-choice-overlay{position:fixed;inset:0;z-index:100001;background:#000b;display:none;align-items:center;justify-content:center;padding:20px}
+.contact-choice-overlay.show{display:flex}
+.contact-choice-card{width:min(100%,360px);background:linear-gradient(150deg,#211a0e,#101010 72%);border:1px solid #806735;border-radius:20px;padding:22px;box-shadow:0 18px 55px #000b;color:#fff}
+.contact-choice-card h2{margin:0 0 7px;color:#f0d68b;font-size:22px;text-align:center}
+.contact-choice-card p{margin:0 0 18px;color:#c9c0b1;font-size:13px;line-height:1.5;text-align:center}
+.contact-choice-option{display:flex;align-items:center;gap:12px;width:100%;padding:13px;margin-top:10px;border:1px solid #5b492d;border-radius:12px;background:#19150f;color:#fff;text-decoration:none;font-weight:800;font-size:14px}
+.contact-choice-option .choice-symbol{width:40px;height:40px;display:grid;place-items:center;border-radius:11px;background:#302515;color:#f0d68b;font-size:22px}
+.contact-choice-option small{display:block;color:#bdb4a4;font-weight:400;font-size:11px;margin-top:3px}
+.contact-choice-close{display:block;margin:16px auto 0;background:transparent;border:1px solid #725c31;color:#e2bf69;border-radius:22px;padding:9px 22px;font-weight:700}
+@media(max-width:480px){.contact-us-float{right:13px;bottom:18px}.contact-us-float .contact-us-icon{width:50px;height:50px}}
 </style>
-<a id="supportInstagramFloat" class="instagram-support-float" href="https://www.instagram.com/roudyvillen/" target="_blank" rel="noopener noreferrer" aria-label="Contact support on Instagram">
-  <span class="instagram-support-icon" aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3.25" y="3.25" width="17.5" height="17.5" rx="5.2" stroke="white" stroke-width="2"/><circle cx="12" cy="12" r="4.1" stroke="white" stroke-width="2"/><circle cx="17.65" cy="6.55" r="1.2" fill="white"/></svg>
-  </span>
-  <span class="instagram-support-label">Support Us</span>
-</a>
+<button id="contactUsFloat" class="contact-us-float" type="button" aria-label="Open Contact Us options" aria-haspopup="dialog" aria-controls="contactUsChooser">
+  <span class="contact-us-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 5.5h16v11H9l-5 3v-14Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 9h8M8 12.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="18.5" cy="5.5" r="3" fill="#f7e5b4" stroke="#17120a" stroke-width="1.2"/></svg></span>
+  <span class="contact-us-label">Contact Us</span>
+</button>
+<div id="contactUsChooser" class="contact-choice-overlay" role="dialog" aria-modal="true" aria-labelledby="contactUsTitle">
+  <div class="contact-choice-card">
+    <h2 id="contactUsTitle">We're here to help</h2>
+    <p>Choose your preferred way to contact Video Collection support.</p>
+    <a class="contact-choice-option" href="https://www.instagram.com/roudyvillen/" target="_blank" rel="noopener noreferrer"><span class="choice-symbol">◎</span><span>Instagram<small>Send us a direct message</small></span></a>
+    <a class="contact-choice-option" href="https://t.me/Vipvideowala01" target="_blank" rel="noopener noreferrer"><span class="choice-symbol">➤</span><span>Telegram<small>Chat with us on Telegram</small></span></a>
+    <button id="closeContactChooser" class="contact-choice-close" type="button">Close</button>
+  </div>
+</div>
+<script>
+(()=>{const trigger=document.getElementById('contactUsFloat');const dialog=document.getElementById('contactUsChooser');const close=document.getElementById('closeContactChooser');if(!trigger||!dialog||!close)return;const hide=()=>{dialog.classList.remove('show');trigger.focus()};trigger.addEventListener('click',()=>dialog.classList.add('show'));close.addEventListener('click',hide);dialog.addEventListener('click',e=>{if(e.target===dialog)hide()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dialog.classList.contains('show'))hide()})})();
+</script>
 
 
 <style>
