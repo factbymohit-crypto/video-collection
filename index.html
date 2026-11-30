@@ -215,7 +215,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL='https://bobiklnuhzqvykpizenf.supabase.co';
 const SUPABASE_KEY='sb_publishable_4A44AIVOWeXX1qh0uwjDUA_bGCD915y';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
-const incomingReferral=new URLSearchParams(location.search).get('ref');if(incomingReferral&&/^[A-F0-9]{10}$/i.test(incomingReferral)){localStorage.setItem('vc_referral_code',incomingReferral.toUpperCase());history.replaceState({},'',location.pathname+location.hash);}
+const incomingReferral=new URLSearchParams(location.search).get('ref');if(incomingReferral&&/^[0-9]{8}$/.test(incomingReferral)){localStorage.setItem('vc_referral_code',incomingReferral);history.replaceState({},'',location.pathname+location.hash);}
 const BUCKET='Payment Screenshot';
 const TG='https://t.me/+o1riLboRLX84YTM1';
 let cats=[
