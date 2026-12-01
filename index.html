@@ -450,4 +450,56 @@ header p{border-color:#7754a0;background:#21172f;color:#e2ceff}
 (()=>{const track=document.getElementById('heroSliderTrack');const dots=[...document.querySelectorAll('.hero-dot')];const viewport=document.querySelector('.hero-slider-viewport');if(!track||dots.length!==3||!viewport)return;let index=0,timer=null,startX=0;const show=(n)=>{index=(n+3)%3;track.style.transform='translateX(-'+(index*100)+'%)';dots.forEach((d,i)=>{d.classList.toggle('active',i===index);if(i===index)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current')})};const stop=()=>{if(timer){clearInterval(timer);timer=null}};const start=()=>{stop();if(!document.hidden&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(()=>show(index+1),3000)};dots.forEach((d,i)=>d.addEventListener('click',()=>{show(i);start()}));viewport.addEventListener('mouseenter',stop);viewport.addEventListener('mouseleave',start);viewport.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX;stop()},{passive:true});viewport.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)show(index+(dx<0?1:-1));start()},{passive:true});document.addEventListener('visibilitychange',start);show(0);start()})();
 </script>
 
+
+<style>
+#vc-verified-activity-toast{position:fixed;left:14px;bottom:14px;z-index:99999;max-width:min(390px,calc(100vw - 28px));padding:11px 15px;border:1px solid #806b3b;border-radius:12px;background:linear-gradient(135deg,#211d15,#111018);color:#f5e6bf;box-shadow:0 10px 30px #000b;font:700 13px/1.45 Arial,sans-serif;opacity:0;transform:translateY(12px);transition:opacity .25s ease,transform .25s ease;pointer-events:none}
+#vc-verified-activity-toast.vc-show{opacity:1;transform:translateY(0)}
+#vc-verified-activity-toast small{display:block;margin-top:2px;color:#b7aa8c;font-size:10px;font-weight:600}
+@media(prefers-reduced-motion:reduce){#vc-verified-activity-toast{transition:none}}
+</style>
+<div id="vc-verified-activity-toast" role="status" aria-live="polite"></div>
+<script>
+(()=>{
+ const toast=document.getElementById('vc-verified-activity-toast');
+ if(!toast)return;
+ const endpoint='https://bobiklnuhzqvykpizenf.supabase.co/functions/v1/verified-purchase-activity';
+ const apiKey='sb_publishable_4A44AIVOWeXX1qh0uwjDUA_bGCD915y';
+ let purchases=[],cursor=0,hideTimer=null,rotateTimer=null,refreshTimer=null;
+ const show=()=>{
+   if(!purchases.length)return;
+   const item=purchases[cursor%purchases.length];cursor++;
+   const amount=Number(item.amount);
+   const category=String(item.category||'Collection').replace(/[<>]/g,'').slice(0,60);
+   if(!Number.isInteger(amount)||amount<=0)return;
+   toast.replaceChildren();
+   const line=document.createElement('span');
+   line.textContent='Verified purchase · ₹'+amount.toLocaleString('en-IN')+' · '+category;
+   const note=document.createElement('small');
+   note.textContent='Recent approved purchases · customer identity hidden';
+   toast.append(line,note);
+   toast.classList.add('vc-show');
+   clearTimeout(hideTimer);
+   hideTimer=setTimeout(()=>toast.classList.remove('vc-show'),3800);
+ };
+ const load=async()=>{
+   try{
+     const response=await fetch(endpoint,{headers:{apikey:apiKey}});
+     if(!response.ok)return;
+     const payload=await response.json();
+     if(Array.isArray(payload.purchases)&&payload.purchases.length){
+       purchases=payload.purchases;
+       if(rotateTimer===null){show();rotateTimer=setInterval(show,5000);}
+     }else{
+       purchases=[];
+       toast.classList.remove('vc-show');
+       if(rotateTimer!==null){clearInterval(rotateTimer);rotateTimer=null;}
+     }
+   }catch(_){}
+ };
+ load();
+ refreshTimer=setInterval(load,60000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
+})();
+</script>
+
 </body></html>
