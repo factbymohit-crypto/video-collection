@@ -157,7 +157,7 @@ header p{display:table;margin:10px auto 0;padding:6px 13px;border:1px solid #735
   <button class="site-menu-item" data-menu-action="legal"><span class="site-menu-icon">📜</span>Privacy &amp; Terms</button>
   <div class="site-menu-note">Helpful information, order guidance and support — all in one place.</div>
 </nav>
-<header><div id="vc-purchase-ticker" aria-live="polite"></div><h1>VIDEO COLLECTION</h1><p>SELECT YOUR COLLECTION</p>
+<header><h1>VIDEO COLLECTION</h1><p>SELECT YOUR COLLECTION</p>
 </header>
 <p class="seo-intro"><strong>Welcome to Video Collection.</strong> Explore collections and prices</p>
 <section class="trust-strip" aria-label="Customer information">
@@ -449,31 +449,4 @@ header p{border-color:#7754a0;background:#21172f;color:#e2ceff}
 <script>
 (()=>{const track=document.getElementById('heroSliderTrack');const dots=[...document.querySelectorAll('.hero-dot')];const viewport=document.querySelector('.hero-slider-viewport');if(!track||dots.length!==3||!viewport)return;let index=0,timer=null,startX=0;const show=(n)=>{index=(n+3)%3;track.style.transform='translateX(-'+(index*100)+'%)';dots.forEach((d,i)=>{d.classList.toggle('active',i===index);if(i===index)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current')})};const stop=()=>{if(timer){clearInterval(timer);timer=null}};const start=()=>{stop();if(!document.hidden&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(()=>show(index+1),3000)};dots.forEach((d,i)=>d.addEventListener('click',()=>{show(i);start()}));viewport.addEventListener('mouseenter',stop);viewport.addEventListener('mouseleave',start);viewport.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX;stop()},{passive:true});viewport.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)show(index+(dx<0?1:-1));start()},{passive:true});document.addEventListener('visibilitychange',start);show(0);start()})();
 </script>
-
-
-
-<style>
-#vc-purchase-ticker{display:block;width:100%;min-height:28px;margin:0 auto 8px;text-align:center;font:900 17px/1.5 Arial,sans-serif;letter-spacing:.5px}
-#vc-purchase-ticker span{display:inline-block;background:linear-gradient(90deg,#ffdf6e 0%,#ff6bcb 27%,#69e5ff 54%,#9bff9b 78%,#ffdf6e 100%);background-size:250% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:vcTickerShine 2.2s linear infinite;text-shadow:0 0 15px #d8a6ff55}
-@keyframes vcTickerShine{to{background-position:250% center}}
-@media(max-width:480px){#vc-purchase-ticker{font-size:15px;min-height:25px;margin-bottom:6px}}
-@media(prefers-reduced-motion:reduce){#vc-purchase-ticker span{animation:none}}
-</style>
-<script>
-(()=>{
- const ticker=document.getElementById('vc-purchase-ticker');
- if(!ticker)return;
- const amounts=[101,249,201,349,499];
- let index=-1;
- const show=()=>{
-   index=(index+1)%amounts.length;
-   const line=document.createElement('span');
-   line.textContent='AVAILABLE PRICE  ₹'+amounts[index].toLocaleString('en-IN');
-   ticker.replaceChildren(line);
- };
- show();
- setInterval(show,7000);
-})();
-</script>
-
 </body></html>
