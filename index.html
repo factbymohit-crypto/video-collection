@@ -469,7 +469,7 @@ header p{border-color:#7754a0;background:#21172f;color:#e2ceff}
  const cycle=()=>{
    index=(index+1)%amounts.length;
    const line=document.createElement('span');
-   line.textContent='SAMPLE · A customer purchased ₹'+amounts[index].toLocaleString('en-IN');
+   line.textContent='Demo Activity · A customer purchased ₹'+amounts[index].toLocaleString('en-IN');
    ticker.replaceChildren(line);
    ticker.classList.add('is-visible');
    window.setTimeout(()=>ticker.classList.remove('is-visible'),2000);
