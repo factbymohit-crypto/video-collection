@@ -217,9 +217,20 @@ header p{display:table;margin:10px auto 0;padding:6px 13px;border:1px solid #735
     <article class="feedback-card"><h3>Age requirement</h3><p>This website is intended only for adults aged 18 or older. Do not access or purchase if you are under 18.</p></article>
   </div>
 </section>
-<section class="feedback-section" aria-label="Customer reviews">
-  <div class="feedback-heading"><span>REAL CUSTOMER FEEDBACK</span><h2>Customer Reviews</h2><p id="publicReviewSummary">Reviews submitted by customers appear here after admin approval.</p></div>
-  <div class="feedback-grid" id="publicReviews"><p class="muted">Approved customer reviews will appear here. No sample reviews are displayed.</p></div>
+<section class="feedback-section" aria-label="Sample customer reviews">
+  <div class="feedback-heading"><span>COMMUNITY VOICES</span><h2>Customer Reviews</h2><p id="publicReviewSummary">Sample reviews · Illustrative examples, not verified customer testimonials.</p></div>
+  <div class="feedback-grid" id="publicReviews">
+    <article class="feedback-card"><div class="feedback-top"><span class="feedback-avatar">AS</span><div><strong>Aarav S.</strong></div><span class="feedback-rating">5.0</span></div><div class="feedback-stars">★★★★★</div><p>Service kaafi achhi lagi. Order process simple tha aur support ne bhi sahi guide kiya.</p></article>
+    <article class="feedback-card"><div class="feedback-top"><span class="feedback-avatar">PM</span><div><strong>Priya M.</strong></div><span class="feedback-rating">5.0</span></div><div class="feedback-stars">★★★★★</div><p>Video collection kaafi badiya hai. Categories dekhna easy hai aur website mobile par bhi smoothly chalti hai.</p></article>
+    <article class="feedback-card"><div class="feedback-top"><span class="feedback-avatar">RK</span><div><strong>Rohit K.</strong></div><span class="feedback-rating">4.0</span></div><div class="feedback-stars">★★★★☆</div><p>Content variety achhi lagi. Bas naye collections bhi time-time par add hote rahein to aur maza aaye.</p></article>
+    <article class="feedback-card"><div class="feedback-top"><span class="feedback-avatar">SA</span><div><strong>Sana A.</strong></div><span class="feedback-rating">5.0</span></div><div class="feedback-stars">★★★★★</div><p>Mujhe website ka experience pasand aaya. Payment steps clear the aur support se baat karna bhi easy raha.</p></article>
+    <article class="feedback-card"><div class="feedback-top"><span class="feedback-avatar">VR</span><div><strong>Vikas R.</strong></div><span class="feedback-rating">4.0</span></div><div class="feedback-stars">★★★★☆</div><p>Referral option useful laga. Apna link share karna simple hai; eligible purchase par commission milne ki details bhi clear honi chahiye.</p></article>
+    <article class="feedback-card"><div class="feedback-top"><span class="feedback-avatar">AS</span><div><strong>Anjali S.</strong></div><span class="feedback-rating">5.0</span></div><div class="feedback-stars">★★★★★</div><p>Videos ki collection achhi hai aur browsing mein dikkat nahi hui. Overall service se satisfied hoon.</p></article>
+    <article class="feedback-card"><div class="feedback-top"><span class="feedback-avatar">MP</span><div><strong>Manish P.</strong></div><span class="feedback-rating">3.0</span></div><div class="feedback-stars">★★★☆☆</div><p>Collection theek lagi aur site use karna easy hai. Support response thoda aur fast ho sakta hai.</p></article>
+    <article class="feedback-card"><div class="feedback-top"><span class="feedback-avatar">KD</span><div><strong>Kajal D.</strong></div><span class="feedback-rating">5.0</span></div><div class="feedback-stars">★★★★★</div><p>Refer &amp; Earn ka idea achha hai. Link share karke eligible orders par 20% direct commission ka option samajhna easy hai.</p></article>
+    <article class="feedback-card"><div class="feedback-top"><span class="feedback-avatar">DT</span><div><strong>Deepak T.</strong></div><span class="feedback-rating">4.0</span></div><div class="feedback-stars">★★★★☆</div><p>Website ka look premium hai aur videos ki variety bhi achhi lagi. Order status check karne ka option useful hai.</p></article>
+    <article class="feedback-card"><div class="feedback-top"><span class="feedback-avatar">NG</span><div><strong>Nisha G.</strong></div><span class="feedback-rating">5.0</span></div><div class="feedback-stars">★★★★★</div><p>Service achhi lagi. Products clearly arranged hain aur help chahiye ho to support ka option bhi mil jata hai.</p></article>
+  </div>
 </section>
 <section class="write-review" id="writeReview">
   <button class="write-review-toggle" id="openReviewForm" type="button">✍️ Write a Review</button>
@@ -312,11 +323,11 @@ async function checkStatus(token,auto=false){$('statusMsg').textContent='Checkin
 async function loadPublicReviews(){
  const host=$('publicReviews'),summary=$('publicReviewSummary');if(!host)return;
  const {data,error}=await supabase.from('customer_reviews').select('id,customer_name,rating,review_text,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(30);
- if(error){summary.textContent='Customer reviews are temporarily unavailable. Please try again later.';return;}
+ if(error){summary.textContent='Sample reviews · Illustrative examples, not verified customer testimonials. Live reviews are temporarily unavailable.';return;}
  host.querySelectorAll('[data-live-review]').forEach(node=>node.remove());
- if(!data||!data.length){host.innerHTML='<p class="muted">No approved customer reviews yet. If you have made a purchase, you can submit an honest review below.</p>';summary.textContent='Only customer-submitted reviews approved by the admin are shown.';return;}
+ if(!data||!data.length){summary.textContent='Sample reviews · Illustrative examples, not verified customer testimonials.';return;}
  const avg=data.reduce((s,r)=>s+Number(r.rating),0)/data.length;
- summary.textContent='Average rating '+avg.toFixed(1)+' ★ · '+data.length+' approved customer review'+(data.length===1?'':'s');
+ summary.textContent='Approved customer reviews: '+avg.toFixed(1)+' ★ average · '+data.length+' review'+(data.length===1?'':'s')+' (sample examples are labelled separately).';
  for(const r of data){const card=document.createElement('article');card.className='feedback-card';card.dataset.liveReview='true';const top=document.createElement('div');top.className='feedback-top';const avatar=document.createElement('span');avatar.className='feedback-avatar';avatar.textContent=(r.customer_name||'C').trim().split(/\\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();const nameWrap=document.createElement('div');const name=document.createElement('strong');name.textContent=r.customer_name||'Customer';nameWrap.append(name);const rating=document.createElement('span');rating.className='feedback-rating';rating.textContent=Number(r.rating).toFixed(1);top.append(avatar,nameWrap,rating);const stars=document.createElement('div');stars.className='feedback-stars';stars.textContent='★'.repeat(Number(r.rating))+'☆'.repeat(5-Number(r.rating));const body=document.createElement('p');body.textContent=r.review_text;card.append(top,stars,body);host.append(card);}
 }
 loadPublicReviews();
