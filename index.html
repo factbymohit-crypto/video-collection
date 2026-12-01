@@ -462,43 +462,32 @@ header p{border-color:#7754a0;background:#21172f;color:#e2ceff}
 (()=>{
  const toast=document.getElementById('vc-verified-activity-toast');
  if(!toast)return;
- const endpoint='https://bobiklnuhzqvykpizenf.supabase.co/functions/v1/verified-purchase-activity';
- const apiKey='sb_publishable_4A44AIVOWeXX1qh0uwjDUA_bGCD915y';
- let purchases=[],cursor=0,lastAmount=null,hideTimer=null,rotateTimer=null,refreshTimer=null;
+ let items=[],index=-1,hideTimer=null,rotateTimer=null;
+ const collect=()=>{
+   const found=[...document.querySelectorAll('.grid .card')].map(card=>({
+     name:(card.querySelector('.info h2')?.textContent||'Collection').trim(),
+     amount:Number((card.querySelector('.card-sale')?.textContent||'').replace(/[^0-9.]/g,''))
+   })).filter(item=>Number.isFinite(item.amount)&&item.amount>0);
+   const unique=new Map();found.forEach(item=>unique.set(item.name+'|'+item.amount,item));
+   items=[...unique.values()];
+ };
  const show=()=>{
-   if(!purchases.length)return;
-   const choices=purchases.filter(p=>Number(p.amount)!==lastAmount);const pool=choices.length?choices:purchases;const item=pool[Math.floor(Math.random()*pool.length)];lastAmount=Number(item.amount);
-   const amount=Number(item.amount);
-   const category=String(item.category||'Collection').replace(/[<>]/g,'').slice(0,60);
-   if(!Number.isInteger(amount)||amount<=0)return;
+   if(!items.length)collect();
+   if(!items.length)return;
+   index=(index+1)%items.length;
+   const item=items[index];
    toast.replaceChildren();
    const line=document.createElement('span');
-   line.textContent='A customer purchased ₹'+amount.toLocaleString('en-IN')+' '+category+' Collection';
+   line.textContent=item.name+' · ₹'+item.amount.toLocaleString('en-IN');
    const note=document.createElement('small');
-   note.textContent='Verified purchase · customer identity hidden';
+   note.textContent='Listed collection price';
    toast.append(line,note);
    toast.classList.add('vc-show');
    clearTimeout(hideTimer);
    hideTimer=setTimeout(()=>toast.classList.remove('vc-show'),3800);
  };
- const load=async()=>{
-   try{
-     const response=await fetch(endpoint,{headers:{apikey:apiKey}});
-     if(!response.ok)return;
-     const payload=await response.json();
-     if(Array.isArray(payload.purchases)&&payload.purchases.length){
-       purchases=payload.purchases;
-       if(rotateTimer===null){show();rotateTimer=setInterval(show,5000);}
-     }else{
-       purchases=[];
-       toast.classList.remove('vc-show');
-       if(rotateTimer!==null){clearInterval(rotateTimer);rotateTimer=null;}
-     }
-   }catch(_){}
- };
- load();
- refreshTimer=setInterval(load,60000);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
+ collect();
+ if(items.length){show();rotateTimer=setInterval(show,5000);}
 })();
 </script>
 
