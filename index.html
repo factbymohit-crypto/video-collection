@@ -453,7 +453,8 @@ header p{border-color:#7754a0;background:#21172f;color:#e2ceff}
 
 
 <style>
-#vc-purchase-ticker{display:block;width:100%;min-height:28px;margin:0 auto 8px;text-align:center;font:900 17px/1.5 Arial,sans-serif;letter-spacing:.5px}
+#vc-purchase-ticker{display:block;width:100%;min-height:28px;margin:0 auto 8px;text-align:center;font:900 17px/1.5 Arial,sans-serif;letter-spacing:.5px;visibility:hidden;opacity:0;transition:opacity .18s ease}
+#vc-purchase-ticker.is-visible{visibility:visible;opacity:1}
 #vc-purchase-ticker span{display:inline-block;background:linear-gradient(90deg,#ffdf6e 0%,#ff6bcb 27%,#69e5ff 54%,#9bff9b 78%,#ffdf6e 100%);background-size:250% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:vcTickerShine 2.2s linear infinite;text-shadow:0 0 15px #d8a6ff55}
 @keyframes vcTickerShine{to{background-position:250% center}}
 @media(max-width:480px){#vc-purchase-ticker{font-size:15px;min-height:25px;margin-bottom:6px}}
@@ -465,14 +466,16 @@ header p{border-color:#7754a0;background:#21172f;color:#e2ceff}
  if(!ticker)return;
  const amounts=[101,249,201,349,499];
  let index=-1;
- const show=()=>{
+ const cycle=()=>{
    index=(index+1)%amounts.length;
    const line=document.createElement('span');
-   line.textContent='AVAILABLE PRICE  ₹'+amounts[index].toLocaleString('en-IN');
+   line.textContent='SAMPLE · A customer purchased ₹'+amounts[index].toLocaleString('en-IN');
    ticker.replaceChildren(line);
+   ticker.classList.add('is-visible');
+   window.setTimeout(()=>ticker.classList.remove('is-visible'),2000);
  };
- show();
- setInterval(show,7000);
+ cycle();
+ window.setInterval(cycle,7000);
 })();
 </script>
 
