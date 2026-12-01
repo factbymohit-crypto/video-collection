@@ -157,7 +157,7 @@ header p{display:table;margin:10px auto 0;padding:6px 13px;border:1px solid #735
   <button class="site-menu-item" data-menu-action="legal"><span class="site-menu-icon">📜</span>Privacy &amp; Terms</button>
   <div class="site-menu-note">Helpful information, order guidance and support — all in one place.</div>
 </nav>
-<header><h1>VIDEO COLLECTION</h1><p>SELECT YOUR COLLECTION</p>
+<header><h1>VIDEO COLLECTION</h1><div id="vc-purchase-ticker" aria-live="polite"></div><p>SELECT YOUR COLLECTION</p>
 </header>
 <p class="seo-intro"><strong>Welcome to Video Collection.</strong> Explore collections and prices</p>
 <section class="trust-strip" aria-label="Customer information">
@@ -452,43 +452,25 @@ header p{border-color:#7754a0;background:#21172f;color:#e2ceff}
 
 
 <style>
-#vc-verified-activity-toast{position:fixed;left:50%;top:50%;bottom:auto;z-index:99999;width:min(360px,calc(100vw - 32px));box-sizing:border-box;padding:18px 20px;border:2px solid #ffd76a;border-radius:18px;background:linear-gradient(135deg,#182b55 0%,#512b72 52%,#9b3c56 100%);color:#fff;box-shadow:0 16px 48px #0009,0 0 22px #ffd76a55;font:700 15px/1.5 Arial,sans-serif;text-align:center;opacity:0;transform:translate(-50%,-44%) scale(.96);transition:opacity .25s ease,transform .25s ease;pointer-events:none}
-#vc-verified-activity-toast.vc-show{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#vc-verified-activity-toast .vc-title{display:block;margin-bottom:8px;color:#ffe28a;font-size:17px}
-#vc-verified-activity-toast .vc-amounts{display:block;width:100%;box-sizing:border-box;text-align:center;color:#fff;font-size:15px;font-weight:400;line-height:1.9;letter-spacing:normal;word-spacing:normal;margin:0 auto}
-#vc-verified-activity-toast .vc-real{display:block;margin-top:9px;padding-top:8px;border-top:1px solid #ffffff55;color:#d9ffdf;font-size:12px}
-@media(prefers-reduced-motion:reduce){#vc-verified-activity-toast{transition:none}}
-@media(prefers-reduced-motion:reduce){#vc-verified-activity-toast{transition:none}}
+#vc-purchase-ticker{display:block;min-height:25px;margin:9px auto 10px;text-align:center;font:800 14px/1.5 Arial,sans-serif;letter-spacing:.2px;color:#ffd76a;text-shadow:0 1px 10px #e6a23c88}
+#vc-purchase-ticker span{display:inline-block;background:linear-gradient(90deg,#ffe28a,#d7a6ff,#8ee7ff,#ffe28a);background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:vcTickerShine 2.8s linear infinite}
+@keyframes vcTickerShine{to{background-position:220% center}}
+@media(prefers-reduced-motion:reduce){#vc-purchase-ticker span{animation:none}}
 </style>
-<div id="vc-verified-activity-toast" role="status" aria-live="polite"></div>
 <script>
 (()=>{
- const toast=document.getElementById('vc-verified-activity-toast');
- if(!toast)return;
+ const ticker=document.getElementById('vc-purchase-ticker');
+ if(!ticker)return;
  const SUPABASE_URL='https://bobiklnuhzqvykpizenf.supabase.co';
  const SUPABASE_KEY='sb_publishable_4A44AIVOWeXX1qh0uwjDUA_bGCD915y';
  const ACTIVITY_URL=SUPABASE_URL+'/functions/v1/verified-purchase-activity';
- const amounts=[101,201,249,399,499,349,299];
- let purchases=[],index=-1,hideTimer=null,rotateTimer=null,refreshTimer=null;
+ let purchases=[],index=-1,rotateTimer=null;
  const show=()=>{
-   toast.replaceChildren();
-   const heading=document.createElement('span');
-   heading.className='vc-title';
-   heading.textContent='Available Amounts';
-   const amountList=document.createElement('span');
-   amountList.className='vc-amounts';
-   amountList.textContent=amounts.map(amount=>'₹'+amount.toLocaleString('en-IN')).join('  •  ');
-   toast.append(heading,amountList);
-   if(purchases.length){
-     index=(index+1)%purchases.length;
-     const verified=document.createElement('span');
-     verified.className='vc-real';
-     verified.textContent='Verified purchase: ₹'+Number(purchases[index].amount).toLocaleString('en-IN');
-     toast.append(verified);
-   }
-   toast.classList.add('vc-show');
-   clearTimeout(hideTimer);
-   hideTimer=setTimeout(()=>toast.classList.remove('vc-show'),5200);
+   if(!purchases.length){ticker.replaceChildren();return;}
+   index=(index+1)%purchases.length;
+   const line=document.createElement('span');
+   line.textContent='A customer purchased ₹'+Number(purchases[index].amount).toLocaleString('en-IN');
+   ticker.replaceChildren(line);
  };
  const load=async()=>{
    try{
@@ -498,14 +480,11 @@ header p{border-color:#7754a0;background:#21172f;color:#e2ceff}
      const rows=Array.isArray(result.purchases)?result.purchases:[];
      purchases=rows.filter(row=>Number.isInteger(Number(row.amount))&&Number(row.amount)>0);
      if(index>=purchases.length)index=-1;
-     if(!rotateTimer){show();rotateTimer=setInterval(show,6000);}
-     else if(!purchases.length){show();}
-   }catch(error){
-     console.warn('Verified purchase activity is temporarily unavailable.');
-   }
+     if(!rotateTimer){show();rotateTimer=setInterval(show,6500);}
+   }catch(error){console.warn('Verified purchase activity is temporarily unavailable.');}
  };
  load();
- refreshTimer=setInterval(load,60000);
+ setInterval(load,60000);
 })();
 </script>
 
